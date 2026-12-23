@@ -1,4 +1,4 @@
-const CACHE_NAME = "mhp-cache-v1";
+const CACHE_NAME = "mhp-cache-v3";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./data.js", "./manifest.webmanifest"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
