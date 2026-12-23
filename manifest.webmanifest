@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "মানুষ হও প্রথমে | Manus Hou Prothome",
+  "short_name": "মানুষ হও প্রথমে",
+  "description": "প্রতিদিন একটু শিখি, একটু ভালো মানুষ হই।",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f8fc",
+  "theme_color": "#073b83",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

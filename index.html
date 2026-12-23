@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#073b83">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>মানুষ হও প্রথমে | Manus Hou Prothome</title>
 <style>
 :root{--navy:#073b83;--blue:#1266c5;--green:#399b35;--red:#e6292e;--ink:#17243a;--muted:#68758a;--paper:#f5f8fc;--line:#e4eaf2}
@@ -87,4 +89,5 @@ function closePath(){document.getElementById('panel').classList.remove('active')
 function answer(ok){document.getElementById('feedback').textContent=ok?'সঠিক! সম্মান রেখে বোঝানোই ভালো আচরণ। 🌱':'আবার ভাবো—কোন আচরণে সম্মান বজায় থাকে?';document.getElementById('feedback').style.color=ok?'#28752b':'#a34b25'}
 function markDone(){document.getElementById('doneMsg').textContent=document.getElementById('done').checked?'দারুণ! ছোট পদক্ষেপও গুরুত্বপূর্ণ। 🌟':''}
 </script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.log("Service worker registration failed", err))); }</script>
 </body></html>
