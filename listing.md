@@ -1,0 +1,18 @@
+# Store listing
+
+**App name:** মানুষ হও প্রথমে
+**Subtitle (App Store, max 30):** Values, manners & empathy
+**Short description (Play, max 80):** প্রতিদিন একটু শিখি, একটু ভালো মানুষ হই। মূল্যবোধ, ভদ্রতা ও সহমর্মিতা।
+
+**Full description:**
+মানুষ হও প্রথমে: ছোট ছোট অভ্যাসে চরিত্র গড়ার অ্যাপ।
+
+- ৬টি বিষয়ে ২৪টি পাঠ, বাস্তব উদাহরণসহ
+- প্রতিদিনের চ্যালেঞ্জ ও ধারাবাহিকতার হিসাব
+- ছোট কুইজ
+- ব্যক্তিগত ভাবনার ডায়েরি
+- দৈনিক রিমাইন্ডার
+- অফলাইনে চলে; অ্যাকাউন্ট বা বিজ্ঞাপন নেই
+
+**Category:** Education
+**Keywords (App Store):** values,manners,empathy,character,bangla,habit,kindness,shikkha
