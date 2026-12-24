@@ -58,7 +58,7 @@ document.addEventListener("submit",async e=>{
       let shown=r.displayName||name;
       if(authMode==="register"&&name){try{await api("update",{idToken:r.idToken,displayName:name})}catch(x){}}
       user={uid:r.localId,email:r.email,name:shown};
-      await store.set(SESSION,JSON.stringify(user));await load();render();
+      await store.set(SESSION,JSON.stringify(user));await load();location.hash="age";render();
     }
   }catch(err){say(err.message)}
   button.disabled=false;
