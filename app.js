@@ -40,10 +40,10 @@ function mastery(k){
   for(const e of S.exams){if((e.level||1)!==myLevel())continue;const t=e.topics[k]; if(t&&(e.kind===k||e.kind===FINAL)){const p=pct(t[0],t[1]); if(best===null||p>best)best=p}}
   return best;
 }
-const card=k=>{const p=PATHS[k],n=keys.indexOf(k)+1;return `<article class="card topic t${n}"><div class="top"><span class="icon" aria-hidden="true">${ICONS[k]}</span><span class="num">${bn("0"+n)}</span></div>
-<div class="label">${p.title.split(" · ")[0]}</div><h3>${name(k)}</h3><div class="muted">${bn(done(k))}/${bn(p.items.length)} পাঠ শেষ</div><p class="desc">${p.intro}</p>
-<div class="tags">${p.items.slice(0,3).map(x=>`<span>${x[0].split(" · ")[1]}</span>`).join("")}</div>${bar(done(k),p.items.length)}
-<div class="actions"><button class="btn" data-go="path/${k}">পড়ো →</button><button class="btn line" data-act="exam" data-id="${k}">পরীক্ষা দাও</button></div></article>`};
+const card=k=>{const p=PATHS[k],n=keys.indexOf(k)+1,d=done(k),all=p.items.length,pc=Math.round(d/all*100);return `<article class="subject t${n}">
+<button class="subject-head" data-go="path/${k}"><span class="icon" aria-hidden="true">${ICONS[k]}</span><span class="grow"><small>${p.title.split(" · ")[0]}</small><b>${name(k)}</b></span><span class="ring" style="--p:${pc}"><i>${bn(pc)}%</i></span></button>
+<p>${p.intro}</p><div class="tags">${p.items.map(x=>`<span>${x[0].split(" · ")[1]}</span>`).join("")}</div>
+<div class="actions"><button class="btn" data-go="path/${k}">📖 পড়ো (${bn(d)}/${bn(all)})</button><button class="btn line" data-act="exam" data-id="${k}">📝 পরীক্ষা</button></div></article>`};
 
 /* ---------- exam ---------- */
 function start(kind,practice){
@@ -90,7 +90,7 @@ home(){
   ${next?`<h2>যেখানে ছিলে</h2>${card(next)}`:`<div class="box">🎉 সব পাঠ শেষ! এবার চূড়ান্ত পরীক্ষা দাও।</div>`}
   `;
 },
-learn:()=>`<h1>শেখার বিষয়</h1><p class="muted">${bn(keys.length)}টি বিষয়, ${bn(total())}টি পাঠ</p><div class="topics">${keys.map(card).join("")}</div>`,
+learn:()=>`<div class="learn-hero"><h1>শেখার বিষয়</h1><p>${bn(keys.length)}টি বিষয় · ${bn(total())}টি পাঠ</p>${bar(Object.keys(S.lessons).length,total())}<p>${bn(Object.keys(S.lessons).length)}টি পাঠ শেষ</p></div><div class="topics">${keys.map(card).join("")}</div>`,
 path(k){
   const p=PATHS[k];
   return `<button class="back" data-go="learn">‹ সব বিষয়</button><h1>${ICONS[k]} ${name(k)}</h1><p class="muted">${p.intro}</p>${bar(done(k),p.items.length)}<h2>পাঠ</h2>`+
@@ -129,7 +129,7 @@ me(){
   ${S.notes.length?`<h2>আগের ভাবনা</h2>`:""}
   ${S.notes.map((n,i)=>`<div class="card"><div class="muted">${bn(esc(n.d))}</div><p class="note">${esc(n.t)}</p><button class="back" data-act="delnote" data-id="${i}">মুছে ফেলো</button></div>`).join("")}
   ${native?`<h2>দৈনিক রিমাইন্ডার</h2><div class="card"><input type="time" id="time" value="${esc(S.reminder||"20:00")}" aria-label="রিমাইন্ডারের সময়"><button class="btn" data-act="remind">${S.reminder?"সময় হালনাগাদ করো":"চালু করো"}</button>${S.reminder?`<button class="btn alt" data-act="unremind">বন্ধ করো</button>`:""}<p class="muted" id="msg" role="status"></p></div>`:""}
-  <p class="muted">⭐ স্কোর ${bn(score())} · প্রতি পাঠে ১০, ভালো কাজে ৫, পরীক্ষার সেরা ফলের প্রতি সঠিক উত্তরে ১০, কার্টুন গল্পে ২০, মিশনে ১০</p>
+  <p class="muted">⭐ স্কোর ${bn(score())}/${bn(100)} · পাঠ ৪০, পরীক্ষা ৩০, কার্টুন গল্প ২০, ভালো কাজ ও মিশন ১০</p>
   <h2>বয়স ও স্তর</h2><button class="btn alt" data-act="changelevel">${age().age} · ${age().name} (বদলাও)</button>
   <h2>শব্দ</h2>${soundButton()}
   

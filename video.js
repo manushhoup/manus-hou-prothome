@@ -6,11 +6,14 @@ const youtubeId=s=>{const m=String(s).match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|sh
 let watchTimer=null, player=null;
 const seen={}; /* id -> seconds played in this visit */
 const VIDEO_VIEWS={
-videos:()=>`<h1>লেকচার ভিডিও</h1><p class="muted">ভিডিও দেখো, তারপর সেই ভিডিওর ওপর পরীক্ষা দাও।</p>`+(myVideos().length?`<div class="topics">${myVideos().map((v,i)=>{const best=mastery(v.id),w=(S.watched||{})[v.id];return `<button class="card topic t${i%7+1}" data-go="video/${v.id}"><div class="top"><span class="icon">▶️</span><span class="num">${bn(i+1)}</span></div><h3>${esc(v.title)}</h3><div class="muted">${w?"✓ দেখা হয়েছে":"এখনো দেখা হয়নি"}${best===null?"":" · সেরা "+bn(best)+"%"}</div></button>`}).join("")}</div>`:`<div class="box">শিগগিরই ভিডিও যোগ হবে।</div>`),
+videos:()=>{
+  const list=myVideos();
+  const box=(i,inner,attr,state)=>`<button class="lec l${i%4+1}" ${attr}><span class="lec-play">${state}</span><b>লেকচার ${bn(i+1)}</b>${inner}</button>`;
+  return `<h1>লেকচার ভিডিও</h1><p class="muted">বক্সে ক্লিক করে ভিডিও দেখো, তারপর পরীক্ষা দাও।</p><div class="lecs">${list.length?list.map((v,i)=>box(i,`<small>${esc(v.title)}</small><em>${(S.watched||{})[v.id]?"✓ দেখা হয়েছে":"দেখো →"}</em>`,`data-go="video/${v.id}"`,"▶")).join(""):[0,1,2,3].map(i=>box(i,"<small>শীঘ্রই আসছে</small>","disabled","🔒")).join("")}</div>`},
 video(id){
   const v=videoById(id); if(!v) return VIDEO_VIEWS.videos();
   const yt=youtubeId(v.src), ok=(S.watched||{})[id];
-  return `<button class="back" data-go="videos">‹ সব ভিডিও</button><h1>${esc(v.title)}</h1><div class="player">${yt?`<div id="yt"></div>`:`<video id="mp4" src="${esc(v.src)}" controls playsinline preload="metadata"></video>`}</div>
+  return `<button class="back" data-go="videos">‹ সব ভিডিও</button><h1>${esc(v.title)}</h1><p class="tip">👉 ভিডিও চালাতে ▶ চিহ্নে ক্লিক করো</p><div class="player">${yt?`<div id="yt"></div>`:`<video id="mp4" src="${esc(v.src)}" controls playsinline preload="metadata"></video>`}</div>
   <p class="muted" id="watch" role="status">${ok?"✓ ভিডিও দেখা হয়েছে":"ভিডিওর অন্তত ৯০% দেখলে পরীক্ষা খুলবে।"}</p>
   <button class="btn" id="vexam" data-act="exam" data-id="${id}" ${ok?"":"disabled"}>পরীক্ষা দাও (${bn(v.questions.length)}টি প্রশ্ন)</button>`;
 }};

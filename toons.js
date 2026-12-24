@@ -90,7 +90,7 @@ const toonLines=()=>toon.act?toonById(toon.id).good:toonById(toon.id).bad;
 function drawToon(){
   const el=$("#toon");if(!el)return;
   const t=toonById(toon.id), L=toonLines(), line=L[toon.n];
-  el.innerHTML=stage(t,line)+(line?`<div class="bubble ${line[0]?"r":"l"} ${line[2]}">${line[1]}</div><span class="feel ${line[0]?"r":"l"}">${FACE[line[2]]}</span>`:`<button class="play" data-act="toonplay" data-id="${toon.act}" aria-label="ভিডিও চালাও">▶</button>`);
+  el.innerHTML=stage(t,line)+(line?`<div class="bubble ${line[0]?"r":"l"} ${line[2]}">${line[1]}</div><span class="feel ${line[0]?"r":"l"}">${FACE[line[2]]}</span>`:`<button class="play" data-act="toonplay" data-id="${toon.act}" aria-label="ভিডিও চালাও"><i>▶</i><span>ভিডিও চালাতে ▶ চিহ্নে ক্লিক করো</span></button>`);
 }
 const FACE={happy:"😊",sad:"😢",angry:"😠",neutral:"😐"};
 const PITCH={kid:1.45,woman:1.2,teacher:.9,elder:.7,uncle:.8,rickshaw:.85,guard:.75,cleaner:.9,shop:.95,chair:1.3};
@@ -132,7 +132,7 @@ toon:id=>{
   setTimeout(drawToon);
   const opts=[...t.q.slice(1)].sort((a,b)=>a.localeCompare(b,"bn")), right=t.q[1], next=TOONS[(TOONS.indexOf(t)+1)%TOONS.length];
   return `<button class="back" data-go="toons">‹ সব গল্প</button><h1>${t.title}</h1>
-  <div class="acts"><button class="act no ${toon.act?"":"on"}" data-act="toonplay" data-id="0">✗ এভাবে নয়</button><button class="act yes ${toon.act?"on":""}" data-act="toonplay" data-id="1">✓ এভাবে করো</button></div>
+  <div class="acts"><button class="act no ${toon.act?"":"on"}" data-act="toonplay" data-id="0">✗ এভাবে কথা বলো না</button><button class="act yes ${toon.act?"on":""}" data-act="toonplay" data-id="1">✓ এভাবে কথা বলো</button></div>
   <div class="screen" id="toon"></div>
   <div class="card"><h3>✅ কী করবে</h3><ul>${t.dos.map(x=>`<li>${x}</li>`).join("")}</ul><h3>🚫 কী করবে না</h3><ul>${t.donts.map(x=>`<li>${x}</li>`).join("")}</ul></div>
   <h2>তুমি হলে কী করতে?</h2><div class="card"><p><b>${t.q[0]}</b></p>${opts.map((o,i)=>`<button class="opt ${toon.pick===null?"":o===right?"right":o===toon.pick?"wrong":""}" data-act="toonpick" data-id="${i}">${o}</button>`).join("")}${toon.pick===null?"":`<p>${toon.pick===right?"দারুণ! ঠিক বলেছ 🌟":"আবার চেষ্টা করো।"}</p>`}</div>
