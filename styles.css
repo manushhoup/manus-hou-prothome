@@ -87,3 +87,11 @@ nav .ico{display:block;width:23px;height:23px;margin:2px auto 3px}nav button spa
 .brain-link{background:linear-gradient(135deg,#10333f,#1a2550)}.flash{min-height:180px;text-align:center}
 .pads{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pad{height:110px;border-radius:20px;border:3px solid var(--p);color:var(--p);font-weight:700}
 .pad.lit{background:var(--p);color:#06223a}.stroop{font-size:64px;font-weight:800;text-align:center;margin:30px 0}
+.scene{margin:12px 0 16px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 5px 0 #1a2c4c;background:#111c33}
+.scene svg{display:block;width:100%;height:auto;max-height:300px}.scene figcaption{text-align:center;font-weight:700;padding:8px}
+.chart svg{display:block;width:100%;height:auto;margin:8px auto 0}.chart text{text-anchor:middle;fill:var(--ink);font-size:11px}.chart text.l{font-size:14px}
+.bar3d{transform-origin:center 150px;transform-box:view-box;animation:rise .6s ease both}
+@keyframes rise{from{transform:scaleY(0)}}@media(prefers-reduced-motion:reduce){.bar3d{animation:none}}
+/* banner in a 3D frame */
+.banner{margin:0 0 26px;padding:8px;border-radius:22px;background:linear-gradient(145deg,#4f7fc4,#1c335c 45%,#0d1830);box-shadow:0 1px 0 #7fb0f0 inset,0 9px 0 #152744,0 22px 32px #000a;transform:perspective(900px) rotateX(3deg);transform-origin:bottom}
+.banner img{display:block;width:100%;height:auto;border-radius:16px}

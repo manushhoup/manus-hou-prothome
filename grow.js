@@ -38,6 +38,7 @@ home(){
   const read=Object.values(S.lessons).includes(today), thought=!!(S.reflect||{})[today];
   const steps=[read,mine.length>0,thought].filter(Boolean).length;
   return `<div class="head"><div><div class="muted">${greet}${S.name?", "+esc(S.name):""}</div><h1>মানুষ হও প্রথমে</h1></div><img src="logo.png" alt="লোগো"></div>
+  <figure class="banner"><img src="banner.jpg" alt="মানুষ হও প্রথমে ব্যানার" onerror="this.parentNode.remove()"></figure>
   <section class="hero garden">${treeSvg(lv)}<div><div class="big">${STAGES[lv][1]}</div><p>${bn(n)}টি ভালো কাজ · 🔥 ${bn(streak())} দিন</p>${next?bar(n-STAGES[lv][0],next[0]-STAGES[lv][0])+`<p>আর ${bn(next[0]-n)}টি ভালো কাজে: ${next[1]}</p>`:`<p>তোমার গাছ এখন ফল দিচ্ছে 🌳</p>`}</div></section>
   <p class="quote">“${WORDS[new Date().getDay()]}”</p>
   <h2>আজকের ৩টি ধাপ <span class="tag">${bn(steps)}/${bn(3)}</span></h2>

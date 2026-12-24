@@ -69,6 +69,7 @@ function resultView(){
   const r=ex.result,p=pct(r.score,r.total);
   return `<h1>${ex.practice?"অনুশীলনের ফল":"পরীক্ষার ফল"}</h1><p class="muted">${name(r.kind)}${S.name?" · "+esc(S.name):""}</p>
   <div class="hero" style="margin-top:12px"><div class="big">${bn(p)}%</div><p>${bn(r.total)}টির মধ্যে ${bn(r.score)}টি সঠিক · ${level(p)}</p>${bar(r.score,r.total)}</div>
+  ${r.kind===FINAL?chart3d("বিষয়ভিত্তিক ফল",Object.entries(r.topics).map(([k,t])=>[ICONS[k],pct(t[0],t[1])])):""}
   ${r.kind===FINAL?`<h2>কোন বিষয়ে কতটুকু শিখলে</h2>${Object.entries(r.topics).map(([k,t])=>`<div class="card"><b>${ICONS[k]} ${name(k)}</b> <span class="muted">${bn(t[0])}/${bn(t[1])}</span>${bar(t[0],t[1])}</div>`).join("")}`:""}
   <h2>উত্তর মিলিয়ে দেখো</h2>${ex.qs.map((q,i)=>{const a=ex.ans[i],ok=a===q.right;return `<div class="card"><b>${bn(i+1)}. ${q.q}</b><div class="opt ${ok?"right":"wrong"}">${ok?"✓":"✗"} তোমার উত্তর: ${a||"দেওয়া হয়নি"}</div>${ok?"":`<div class="opt right">সঠিক: ${q.right}</div><button class="back" data-go="${PATHS[q.k]?"path":"video"}/${q.k}">${PATHS[q.k]?"বিষয়টি আবার পড়ো":"ভিডিওটি আবার দেখো"} ›</button>`}</div>`}).join("")}
   <button class="btn" data-act="again">আবার দাও</button>${ex.practice?"":`<button class="btn alt" data-act="share">ফল শেয়ার করো</button>`}<p class="muted" id="msg" role="status"></p><button class="btn alt" data-go="exams">সব পরীক্ষা</button>`;
@@ -92,13 +93,13 @@ home(){
 learn:()=>`<h1>শেখার বিষয়</h1><p class="muted">${bn(keys.length)}টি বিষয়, ${bn(total())}টি পাঠ</p><div class="topics">${keys.map(card).join("")}</div>`,
 path(k){
   const p=PATHS[k];
-  return `<button class="back" data-go="learn">‹ সব বিষয়</button><h1>${ICONS[k]} ${name(k)}</h1><p class="muted">${p.intro}</p>${bar(done(k),p.items.length)}<h2>পাঠ</h2>`+
+  return `<button class="back" data-go="learn">‹ সব বিষয়</button><h1>${ICONS[k]} ${name(k)}</h1><p class="muted">${p.intro}</p>${chart3d("তোমার অগ্রগতি",[["পড়া",pct(done(k),p.items.length),"#38bdf8"],["পরীক্ষা",mastery(k),"#34d399"]])}<h2>পাঠ</h2>`+
   p.items.map((x,i)=>{const ok=S.lessons[k+":"+i];return `<button class="card row" data-go="lesson/${k}/${i}"><span class="dot ${ok?"ok":""}">${ok?"✓":bn(i+1)}</span><span class="grow"><h3>${x[0]}</h3></span><span class="muted">›</span></button>`}).join("")+
   `<button class="btn" data-act="exam" data-id="${k}">পরীক্ষা দাও (${bn(p.quiz.length)}টি প্রশ্ন)</button><button class="btn alt" data-act="practice" data-id="${k}">অনুশীলন করো</button>`;
 },
 lesson(k,i){
   i=+i;const x=PATHS[k].items[i], id=k+":"+i, ok=S.lessons[id], more=i+1<PATHS[k].items.length;
-  return `<button class="back" data-go="path/${k}">‹ ${name(k)}</button><span class="tag">পাঠ ${bn(i+1)}/${bn(PATHS[k].items.length)}</span><h1>${x[0]}</h1>
+  return `<button class="back" data-go="path/${k}">‹ ${name(k)}</button><span class="tag">পাঠ ${bn(i+1)}/${bn(PATHS[k].items.length)}</span><h1>${x[0]}</h1>${scene(k,i)}
   <div class="card"><p><b>${x[1]}</b></p><p>${x[3]}</p><div class="box"><b>বাস্তব উদাহরণ</b><p>${x[2]}</p></div></div>
   <div class="box"><b>আজ করে দেখো</b><p>${x[4]}</p></div>
   <button class="btn ${ok?"done":""}" data-act="lesson" data-id="${id}">${ok?"✓ শেখা হয়েছে":"পড়েছি ও বুঝেছি"}</button>
@@ -123,11 +124,12 @@ exam(){
 challenge:()=>`<h1>৭ দিনের চ্যালেঞ্জ</h1><p class="muted">প্রতিদিন একটি করে। করা হলে চাপ দাও।</p>${bar(Object.keys(S.challenge).length,7)}<div style="margin-top:14px">${CHALLENGES.map((c,i)=>`<button class="card row" aria-pressed="${!!S.challenge[i]}" data-act="ch" data-id="${i}"><span class="dot ${S.challenge[i]?"ok":""}">${S.challenge[i]?"✓":bn(i+1)}</span><span class="grow">${c}</span></button>`).join("")}</div>`,
 me(){
   return `<h1>আমার অগ্রগতি</h1><div class="stats" style="margin-top:14px"><div class="card"><b>${bn(streak())}</b>টানা দিন</div><div class="card"><b>${bn(Object.keys(S.lessons).length)}</b>পাঠ</div><div class="card"><b>${bn(S.exams.length)}</b>পরীক্ষা</div></div>
-  <h2>কতটুকু শিখেছি</h2>${keys.map(k=>{const m=mastery(k);return `<div class="card"><b>${ICONS[k]} ${name(k)}</b><div class="muted">পড়া ${bn(pct(done(k),PATHS[k].items.length))}% · পরীক্ষা ${m===null?"বাকি":bn(m)+"% ("+level(m)+")"}</div>${bar(m||0,100)}</div>`}).join("")}
+  <h2>কতটুকু শিখেছি</h2>${chart3d("পড়া",keys.map(k=>[ICONS[k],pct(done(k),PATHS[k].items.length)]))}${chart3d("পরীক্ষার সেরা ফল",keys.map(k=>[ICONS[k],mastery(k)]))}${keys.map(k=>{const m=mastery(k);return `<div class="card"><b>${ICONS[k]} ${name(k)}</b><div class="muted">পড়া ${bn(pct(done(k),PATHS[k].items.length))}% · পরীক্ষা ${m===null?"বাকি":bn(m)+"% ("+level(m)+")"}</div>${bar(m||0,100)}</div>`}).join("")}
   <h2>পরীক্ষার ইতিহাস</h2>${S.exams.length?S.exams.slice(0,10).map(e=>`<div class="card row"><span class="grow"><b>${name(e.kind)}</b><div class="muted">${bn(e.d)} · ${bn(e.score)}/${bn(e.total)}</div></span><span class="tag">${bn(pct(e.score,e.total))}%</span></div>`).join(""):`<p class="muted">এখনো কোনো পরীক্ষা দাওনি।</p>`}
   <h2>ভাবনার ডায়েরি</h2><div class="card"><textarea id="note" maxlength="1000" placeholder="আজ কোন ভালো কাজটি করলে?" aria-label="ভাবনা লেখো"></textarea><button class="btn" data-act="note">সংরক্ষণ করো</button></div>
   ${S.notes.map((n,i)=>`<div class="card"><div class="muted">${bn(esc(n.d))}</div><p class="note">${esc(n.t)}</p><button class="back" data-act="delnote" data-id="${i}">মুছে ফেলো</button></div>`).join("")}
   ${native?`<h2>দৈনিক রিমাইন্ডার</h2><div class="card"><input type="time" id="time" value="${esc(S.reminder||"20:00")}" aria-label="রিমাইন্ডারের সময়"><button class="btn" data-act="remind">${S.reminder?"সময় হালনাগাদ করো":"চালু করো"}</button>${S.reminder?`<button class="btn alt" data-act="unremind">বন্ধ করো</button>`:""}<p class="muted" id="msg" role="status"></p></div>`:""}
+  <h2>শব্দ</h2>${soundButton()}
   ${accountCard()}
   <h2>গোপনীয়তা</h2><div class="card"><p class="muted">কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই। তোমার ফল ও লেখা এই ডিভাইসেই থাকে।</p><button class="btn danger" data-act="reset">সব তথ্য মুছে ফেলো</button></div>`;
 }
