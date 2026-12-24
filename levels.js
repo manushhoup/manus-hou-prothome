@@ -11,5 +11,5 @@ const DEEP={"values": "যখন সততা আর বন্ধুত্ব �
 const myLevel=()=>LEVELS[S.level]?S.level:1;
 const age=()=>LEVELS[myLevel()];
 const bank=k=>myLevel()===1?PATHS[k].quiz:HARD[myLevel()][k];
-const levelView=()=>`<div class="pick"><figure class="banner"><img src="banner.jpg" alt="মানুষ হও প্রথমে ব্যানার" onerror="this.parentNode.outerHTML='<img src=&quot;logo.png&quot; alt=&quot;লোগো&quot;>'"></figure><h1>তোমার বয়স কত?</h1><p class="muted">বয়স অনুযায়ী পাঠ, প্রশ্ন আর খেলা সাজানো হবে।</p>`+
+const levelView=()=>`<div class="pick"><div class="pickbar">${logoutButton()}</div><figure class="banner"><img src="banner.jpg" alt="মানুষ হও প্রথমে ব্যানার" onerror="this.parentNode.outerHTML='<img src=&quot;logo.png&quot; alt=&quot;লোগো&quot;>'"></figure><h1>তোমার বয়স কত?</h1><p class="muted">বয়স অনুযায়ী পাঠ, প্রশ্ন আর খেলা সাজানো হবে।</p>`+
 Object.entries(LEVELS).map(([n,l])=>`<button class="card row age a${n}" data-act="setlevel" data-id="${n}"><span class="icon" aria-hidden="true">${l.icon}</span><span class="grow"><h3>${l.age}</h3><span class="muted">${l.name} · ${l.tag}</span></span><span class="muted">›</span></button>`).join("")+`</div>`;

@@ -105,3 +105,5 @@ body{font-size:17px}.pick{max-width:460px;margin:auto;text-align:center}.pick>im
 .me-name h1{margin:0;font-size:22px;overflow-wrap:anywhere}.who>img{width:64px;height:64px;border-radius:16px;background:#fff}
 .score{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:10px 14px;border-radius:18px;color:#3b2500;background:linear-gradient(160deg,#ffe58a,#fbbf24 55%,#d97706);box-shadow:0 1px 0 #fff8 inset,0 6px 0 #92500a,0 14px 20px #0008}
 .score b{font-size:26px;line-height:1.2}.score span{font-size:12px;font-weight:700}.score:active{transform:translateY(3px);box-shadow:0 3px 0 #92500a}
+.logout{color:#fda4af;font-weight:700;font-size:14px;border:1px solid #fb718566;border-radius:999px;padding:8px 14px;min-height:40px;white-space:nowrap}
+.homebar b{font-size:14px}.pickbar{display:flex;justify-content:flex-end;margin-bottom:10px}.pickbar:empty{display:none}

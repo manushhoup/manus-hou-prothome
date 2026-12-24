@@ -40,7 +40,7 @@ home(){
   const li=topic?PATHS[topic].items.findIndex((_,i)=>!S.lessons[topic+":"+i]):-1;
   const read=Object.values(S.lessons).includes(today), thought=!!(S.reflect||{})[today];
   const steps=[read,mine.length>0,thought].filter(Boolean).length;
-  return `<div class="homebar"><button class="back" data-go="age">‹ পিছনে</button><b>মানুষ হও প্রথমে</b></div>
+  return `<div class="homebar"><button class="back" data-go="age">‹ পিছনে</button><b>মানুষ হও প্রথমে</b>${logoutButton()}</div>
   <div class="who"><div class="me-name"><h1>${esc(S.name||(user&&user.email.split("@")[0])||"বন্ধু")}</h1><span class="muted">বয়স ${age().age}</span></div>
   <button class="score" data-go="me" aria-label="তোমার স্কোর ${bn(score())}"><b>${bn(score())}</b><span>⭐ স্কোর</span></button><img src="logo.png" alt="লোগো"></div>
   <section class="hero garden">${treeSvg(lv)}<div><div class="big">${STAGES[lv][1]}</div><p>${bn(n)}টি ভালো কাজ · 🔥 ${bn(streak())} দিন</p>${next?bar(n-STAGES[lv][0],next[0]-STAGES[lv][0])+`<p>আর ${bn(next[0]-n)}টি ভালো কাজে: ${next[1]}</p>`:`<p>তোমার গাছ এখন ফল দিচ্ছে 🌳</p>`}</div></section>

@@ -33,6 +33,7 @@ async function signOut(){
   if(S.reminder&&P.LocalNotifications){try{await P.LocalNotifications.cancel({notifications:[{id:1}]})}catch(e){}S.reminder="";save()}
   await store.remove(SESSION);user=null;S=blank();ex=null;authMode="login";location.hash="";render();
 }
+const logoutButton=()=>user?`<button class="logout" data-act="logout">লগআউট ⎋</button>`:"";
 const AUTH_ACTS={
   authmode(m){authMode=m;render()},
   async logout(){if(confirm("লগআউট করবে?"))await signOut()},
