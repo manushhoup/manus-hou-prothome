@@ -211,7 +211,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.go) location.hash=b.dataset.go; else acts[b.dataset.act](b.dataset.id);
 });
 document.addEventListener("input",e=>{if(e.target.id==="name"){S.name=e.target.value.trim();save()}});
-addEventListener("hashchange",()=>render());
+addEventListener("hashchange",()=>{hush();render()});
 if(P.App) P.App.addListener("backButton",()=>{route()[0]==="home"?P.App.exitApp():history.back()});
 load().then(()=>{render();ticker=setInterval(tick,1000)});
 if(!native&&"serviceWorker" in navigator&&location.protocol.startsWith("http")) navigator.serviceWorker.register("service-worker.js").catch(()=>{});

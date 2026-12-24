@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>কার্টুনের কণ্ঠ রেকর্ড</title><link rel="stylesheet" href="styles.css"></head>
+<body><main>
+<h1>🎙️ কার্টুনের কণ্ঠ রেকর্ড</h1>
+<div class="card"><p>১. লাইনটি পড়ে আবেগ দিয়ে বলো: <b>রেকর্ড</b> চাপো, বলা শেষে <b>থামাও</b>।<br>২. <b>শোনো</b> চেপে যাচাই করো। ভালো না লাগলে আবার রেকর্ড করো।<br>৩. শেষে <b>voices.js ডাউনলোড</b> করে GitHub-এ আপলোড করো।</p></div>
+<p id="status" class="muted" role="status"></p>
+<button class="btn" id="save">voices.js ডাউনলোড</button>
+<div id="list"></div>
+</main>
+<script src="voices.js"></script>
+<script src="toons.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), KEY="mhp-voice-draft";
+const rec={...(typeof VOICES!=="undefined"?VOICES:{})};
+let db=null, media=null, active="";
+const who={kid:"ছোট ছেলে/মেয়ে",uncle:"চাচা",rickshaw:"রিকশাওয়ালা মামা",woman:"মহিলা",cleaner:"পরিচ্ছন্নতাকর্মী",shop:"দোকানি",elder:"বয়স্ক মানুষ",teacher:"শিক্ষক",chair:"হুইলচেয়ারের বন্ধু",guard:"দারোয়ান চাচা"};
+const mood={happy:"😊 হাসিমুখে",sad:"😢 মন খারাপ করে",angry:"😠 রাগ করে",neutral:"😐 স্বাভাবিকভাবে"};
+const keys=[];
+$("#list").innerHTML=TOONS.map(t=>`<h2>${t.title}</h2>`+["bad","good"].map((act,a)=>t[act].map((l,n)=>{const k=`${t.id}.${a}.${n}`;keys.push(k);
+  return `<div class="card"><div class="muted">${a?"✓ ভালো":"✗ ভুল"} · ${who[l[0]?t.who:"kid"]} · ${mood[l[2]]}</div><p><b>${l[1]}</b></p><div class="acts"><button class="act" data-rec="${k}"></button><button class="act" data-play="${k}">▶ শোনো</button></div></div>`}).join("")).join("")).join("");
+function paint(){
+  for(const b of document.querySelectorAll("[data-rec]")){const k=b.dataset.rec;b.textContent=k===active?"⏹ থামাও":rec[k]?"✓ আবার রেকর্ড":"🎙 রেকর্ড";b.className="act"+(k===active?" no on":rec[k]?" yes on":"")}
+  for(const b of document.querySelectorAll("[data-play]"))b.disabled=!rec[b.dataset.play];
+  $("#status").textContent=`${keys.filter(k=>rec[k]).length}/${keys.length}টি লাইন রেকর্ড হয়েছে`;
+}
+function keep(){try{if(db)db.transaction("d","readwrite").objectStore("d").put(rec,KEY)}catch(e){}}
+try{const open=indexedDB.open(KEY,1);open.onupgradeneeded=()=>open.result.createObjectStore("d");
+  open.onsuccess=()=>{db=open.result;const get=db.transaction("d").objectStore("d").get(KEY);get.onsuccess=()=>{Object.assign(rec,get.result||{});paint()}}}catch(e){}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.play){new Audio(rec[b.dataset.play]).play();return}
+  if(!b.dataset.rec)return;
+  if(media){const same=active===b.dataset.rec;media.stop();if(same)return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true,echoCancellation:true}});
+    const type=["audio/mp4;codecs=mp4a.40.2","audio/webm;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t));
+    const m=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),audioBitsPerSecond:32000}), k=b.dataset.rec, parts=[];
+    m.ondataavailable=ev=>parts.push(ev.data);
+    m.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(media===m){media=null;active=""}
+      const f=new FileReader();f.onload=()=>{rec[k]=f.result;keep();paint()};f.readAsDataURL(new Blob(parts,{type:m.mimeType.split(";")[0]}))};
+    media=m;active=k;m.start();paint();
+  }catch(err){$("#status").textContent="মাইক চালু করা যায়নি। ব্রাউজারে মাইকের অনুমতি দাও।"}
+});
+$("#save").addEventListener("click",()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["const VOICES="+JSON.stringify(rec)+";\n"],{type:"text/javascript"}));a.download="voices.js";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+paint();
+</script></body></html>

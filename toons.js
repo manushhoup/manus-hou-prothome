@@ -90,23 +90,45 @@ const toonLines=()=>toon.act?toonById(toon.id).good:toonById(toon.id).bad;
 function drawToon(){
   const el=$("#toon");if(!el)return;
   const t=toonById(toon.id), L=toonLines(), line=L[toon.n];
-  el.innerHTML=stage(t,line)+(line?`<div class="bubble ${line[0]?"r":"l"}">${line[1]}</div>`:`<button class="play" data-act="toonplay" data-id="${toon.act}" aria-label="ভিডিও চালাও">▶</button>`);
+  el.innerHTML=stage(t,line)+(line?`<div class="bubble ${line[0]?"r":"l"} ${line[2]}">${line[1]}</div><span class="feel ${line[0]?"r":"l"}">${FACE[line[2]]}</span>`:`<button class="play" data-act="toonplay" data-id="${toon.act}" aria-label="ভিডিও চালাও">▶</button>`);
 }
-function speak(text){
-  try{const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("bn"));if(!v||localStorage.getItem("mhp-sound")==="off")return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[()]/g,""));u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}catch(e){}
+const FACE={happy:"😊",sad:"😢",angry:"😠",neutral:"😐"};
+const PITCH={kid:1.45,woman:1.2,teacher:.9,elder:.7,uncle:.8,rickshaw:.85,guard:.75,cleaner:.9,shop:.95,chair:1.3};
+const FEEL={happy:{rate:1.02,pitch:.12,gap:450},sad:{rate:.74,pitch:-.18,gap:900},angry:{rate:1.2,pitch:-.05,gap:350},neutral:{rate:.92,pitch:0,gap:550}};
+let voiceNow=null;
+const muted=()=>{try{return localStorage.getItem("mhp-sound")==="off"}catch(e){return false}};
+function hush(){clearTimeout(toon.timer);try{if(voiceNow){voiceNow.onended=null;voiceNow.pause();voiceNow=null}speechSynthesis.cancel()}catch(e){}}
+/* plays a recorded human voice when there is one, else the device voice shaped by character and mood; calls done once */
+function speakLine(key,line,who,done){
+  const [,text,mood]=line, feel=FEEL[mood], started=Date.now(), wait=2000+text.length*60;
+  let over=false;
+  const finish=ms=>{if(over)return;over=true;clearTimeout(toon.timer);toon.timer=setTimeout(done,ms)};
+  const silent=()=>finish(Math.max(0,wait-(Date.now()-started)));
+  if(muted()) return silent();
+  const rec=typeof VOICES!=="undefined"&&VOICES[key];
+  if(rec){voiceNow=new Audio(rec);voiceNow.onended=()=>finish(feel.gap);voiceNow.onerror=silent;voiceNow.play().catch(silent);toon.timer=setTimeout(()=>finish(0),20000);return}
+  try{
+    const all=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("bn")), v=all.find(v=>/natural|neural|online|google/i.test(v.name))||all[0];
+    if(!v) return silent();
+    const parts=text.replace(/[()]/g,"").match(/[^,।?!…]+[,।?!…]*/g)||[text];
+    parts.forEach((part,i)=>{const u=new SpeechSynthesisUtterance(part.trim());u.voice=v;u.lang=v.lang;
+      u.pitch=Math.min(2,Math.max(.1,PITCH[who]+feel.pitch+(/[?]/.test(part)?.12:0)));u.rate=feel.rate;
+      if(i===parts.length-1){u.onend=()=>finish(feel.gap);u.onerror=silent}speechSynthesis.speak(u)});
+    toon.timer=setTimeout(()=>finish(0),wait+6000);
+  }catch(e){silent()}
 }
 function stepToon(){
   if(!$("#toon")||route()[1]!==toon.id)return;
-  const L=toonLines();
+  const L=toonLines(), t=toonById(toon.id);
   if(toon.n+1>=L.length)return;
-  toon.n++;drawToon();speak(L[toon.n][1]);
-  toon.timer=setTimeout(stepToon,2200+L[toon.n][1].length*45);
+  toon.n++;drawToon();
+  speakLine(`${toon.id}.${toon.act}.${toon.n}`,L[toon.n],L[toon.n][0]?t.who:"kid",stepToon);
 }
 const TOON_VIEWS={
 toons:()=>`<button class="back" data-go="home">‹ হোম</button><h1>🎬 কার্টুন গল্প</h1><p class="muted">কার সঙ্গে কেমন ব্যবহার করবে, দেখে শেখো।</p><div class="topics">${TOONS.map((t,i)=>`<button class="card thumb" data-go="toon/${t.id}">${stage(t,t.good[0])}<span class="row"><b class="grow">${bn(i+1)}. ${t.title}</b><span class="tag">${(S.toons||{})[t.id]?"✓ শেষ":"▶"}</span></span></button>`).join("")}</div>`,
 toon:id=>{
   const t=toonById(id);if(!t)throw 0;
-  if(toon.id!==id){clearTimeout(toon.timer);toon={id,act:0,n:-1,timer:0,pick:null}}
+  if(toon.id!==id){hush();toon={id,act:0,n:-1,timer:0,pick:null}}
   setTimeout(drawToon);
   const opts=[...t.q.slice(1)].sort((a,b)=>a.localeCompare(b,"bn")), right=t.q[1], next=TOONS[(TOONS.indexOf(t)+1)%TOONS.length];
   return `<button class="back" data-go="toons">‹ সব গল্প</button><h1>${t.title}</h1>
@@ -121,7 +143,7 @@ wheel:()=>{
   (m?`<div class="card"><h3>আজকের মিশন</h3><p class="note">${MISSIONS[m.i]}</p>${m.done?`<p>✓ মিশন সফল! কাল আবার এসো।</p>`:`<button class="btn" data-act="missiondone">আমি করেছি ✓</button>`}</div>`:`<button class="btn" data-act="spin">চাকা ঘোরাও</button>`)+`<p class="muted">মোট সফল মিশন: ${bn(S.missions||0)}</p>`}
 };
 const TOON_ACTS={
-  toonplay(a){clearTimeout(toon.timer);toon.act=+a;toon.n=-1;document.querySelectorAll(".act").forEach((b,i)=>b.classList.toggle("on",i===toon.act));stepToon()},
+  toonplay(a){hush();toon.act=+a;toon.n=-1;document.querySelectorAll(".act").forEach((b,i)=>b.classList.toggle("on",i===toon.act));stepToon()},
   toonpick(i){const t=toonById(toon.id);toon.pick=[...t.q.slice(1)].sort((a,b)=>a.localeCompare(b,"bn"))[+i];
     if(toon.pick===t.q[1]){(S.toons||(S.toons={}))[t.id]=1;save();SFX.cheer()}else SFX.oops();render(true)},
   spin(){const w=$("#wheel");if(!w||w.dataset.busy)return;w.dataset.busy=1;w.style.transform=`rotate(${1440+Math.random()*360}deg)`;

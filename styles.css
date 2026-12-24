@@ -122,3 +122,6 @@ body{font-size:17px}.pick{max-width:460px;margin:auto;text-align:center}.pick>im
 .bob{animation:bob .5s ease-in-out infinite}.idle{animation:bob 2.6s ease-in-out infinite}.eyes{transform-origin:0 -107px;animation:blink 3.5s infinite}.mouth{transform-origin:0 -92px;animation:blink .3s infinite alternate}
 .wheelbox{position:relative;width:230px;margin:10px auto 26px;text-align:center}.wheelbox>i{font-style:normal;font-size:28px;color:#fbbf24;position:absolute;top:-16px;left:0;right:0;z-index:1}
 .wheel{width:230px;height:230px;border-radius:50%;display:grid;place-items:center;transition:transform 2.2s cubic-bezier(.15,.7,.1,1);background:conic-gradient(#f87171 0 60deg,#fbbf24 0 120deg,#34d399 0 180deg,#38bdf8 0 240deg,#a78bfa 0 300deg,#f472b6 0);box-shadow:0 0 0 10px #fff,0 12px 0 10px #94a3b8,0 24px 30px #000a}.wheel span{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px}
+.bubble.angry{background:#ffe1e1;border:3px solid #ef4444;animation:shake .4s 2}.bubble.sad{background:#e3eeff;border:3px solid #60a5fa}.bubble.happy{border:3px solid #34d399}
+.feel{position:absolute;bottom:6px;font-size:34px;animation:pop .35s ease-out}.feel.l{left:8px}.feel.r{right:8px}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
