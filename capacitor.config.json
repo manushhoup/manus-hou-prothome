@@ -1,21 +1,6 @@
 {
   "appId": "com.manushhoup.prothome",
-  "appName": "Manus Hou Prothome",
+  "appName": "মানুষ হও প্রথমে",
   "webDir": "www",
-  "server": {
-    "androidScheme": "https",
-    "iosScheme": "capacitor"
-  },
-  "plugins": {
-    "SplashScreen": {
-      "launchShowDuration": 1800,
-      "launchAutoHide": true,
-      "backgroundColor": "#0F172A",
-      "showSpinner": false
-    },
-    "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#0F172A"
-    }
-  }
+  "backgroundColor": "#ffffff"
 }

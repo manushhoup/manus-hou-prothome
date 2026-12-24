@@ -1,21 +1,23 @@
 {
   "name": "manus-hou-prothome",
   "version": "1.0.0",
-  "description": "Manus Hou Prothome mobile app for Google Play Store and Apple App Store (Capacitor + PWA)",
   "private": true,
   "scripts": {
-    "cap:sync": "npx cap sync",
-    "cap:android": "npx cap open android",
-    "cap:ios": "npx cap open ios"
+    "build": "node copy-web.js",
+    "assets": "node copy-web.js && capacitor-assets generate",
+    "android": "node copy-web.js && cap sync android && cap open android",
+    "ios": "node copy-web.js && cap sync ios && cap open ios"
   },
   "dependencies": {
-    "@capacitor/core": "^6.0.0",
-    "@capacitor/app": "^6.0.0",
-    "@capacitor/browser": "^6.0.0",
-    "@capacitor/splash-screen": "^6.0.0",
-    "@capacitor/status-bar": "^6.0.0"
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/preferences": "^9.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.0.0"
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^9.0.0"
   }
 }
