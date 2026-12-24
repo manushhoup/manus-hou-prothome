@@ -88,7 +88,7 @@ home(){
   <button class="card" data-go="challenge"><div class="emoji">🎯</div><h3>৭ দিনের চ্যালেঞ্জ</h3><div class="muted">${bn(c)}/${bn(7)}</div></button>
   <button class="card" data-go="me"><div class="emoji">📈</div><h3>আমার অগ্রগতি</h3></button></div>
   ${next?`<h2>যেখানে ছিলে</h2>${card(next)}`:`<div class="box">🎉 সব পাঠ শেষ! এবার চূড়ান্ত পরীক্ষা দাও।</div>`}
-  <button class="btn alt" data-go="work">ওয়ার্কশপ, ওয়ার্কশিট ও গাইড</button>`;
+  `;
 },
 learn:()=>`<h1>শেখার বিষয়</h1><p class="muted">${bn(keys.length)}টি বিষয়, ${bn(total())}টি পাঠ</p><div class="topics">${keys.map(card).join("")}</div>`,
 path(k){
@@ -129,15 +129,15 @@ me(){
   ${S.notes.length?`<h2>আগের ভাবনা</h2>`:""}
   ${S.notes.map((n,i)=>`<div class="card"><div class="muted">${bn(esc(n.d))}</div><p class="note">${esc(n.t)}</p><button class="back" data-act="delnote" data-id="${i}">মুছে ফেলো</button></div>`).join("")}
   ${native?`<h2>দৈনিক রিমাইন্ডার</h2><div class="card"><input type="time" id="time" value="${esc(S.reminder||"20:00")}" aria-label="রিমাইন্ডারের সময়"><button class="btn" data-act="remind">${S.reminder?"সময় হালনাগাদ করো":"চালু করো"}</button>${S.reminder?`<button class="btn alt" data-act="unremind">বন্ধ করো</button>`:""}<p class="muted" id="msg" role="status"></p></div>`:""}
-  <p class="muted">⭐ স্কোর ${bn(score())} · প্রতি পাঠে ১০, ভালো কাজে ৫, পরীক্ষার সেরা ফলের প্রতি সঠিক উত্তরে ১০</p>
+  <p class="muted">⭐ স্কোর ${bn(score())} · প্রতি পাঠে ১০, ভালো কাজে ৫, পরীক্ষার সেরা ফলের প্রতি সঠিক উত্তরে ১০, কার্টুন গল্পে ২০, মিশনে ১০</p>
   <h2>বয়স ও স্তর</h2><button class="btn alt" data-act="changelevel">${age().age} · ${age().name} (বদলাও)</button>
   <h2>শব্দ</h2>${soundButton()}
-  <button class="btn alt" data-go="guide">শিক্ষক ও অভিভাবকদের গাইড</button>
+  
   ${accountCard()}
   <h2>গোপনীয়তা</h2><div class="card"><p class="muted">কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই। তোমার ফল ও লেখা এই ডিভাইসেই থাকে।</p><button class="btn danger" data-act="reset">সব তথ্য মুছে ফেলো</button></div>`;
 }
 };
-Object.assign(views,EXTRA,VIDEO_VIEWS,GROW_VIEWS,BRAIN_VIEWS);
+Object.assign(views,VIDEO_VIEWS,GROW_VIEWS,BRAIN_VIEWS,TOON_VIEWS);
 
 
 const TABS=[["home",ICON_HOME,"হোম"],["learn",ICON_BOOK,"শেখো"],["exams",ICON_EXAM,"পরীক্ষা"],["videos",ICON_PLAY,"ভিডিও"],["me",ICON_GROW,"অগ্রগতি"]];
@@ -192,7 +192,7 @@ const acts={
   changelevel(){location.hash="age"},
   ...AUTH_ACTS,
   ...GROW_ACTS,
-  ...BRAIN_ACTS,
+  ...BRAIN_ACTS,...TOON_ACTS,
   lesson(id){if(S.lessons[id])delete S.lessons[id];else{S.lessons[id]=day();markToday()}save();render(true)},
   ch(i){if(S.challenge[i])delete S.challenge[i];else{S.challenge[i]=day();markToday()}save();render(true)},
   exam:k=>startSafe(k,false), practice:k=>startSafe(k,true), again:()=>start(ex.kind,ex.practice),

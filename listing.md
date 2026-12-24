@@ -21,3 +21,5 @@
 **Keywords (App Store):** values,manners,empathy,character,bangla,habit,kindness,shikkha
 
 বয়স অনুযায়ী তিন স্তর: ১১–১২ (সহজ), ১৩–১৪ (একটু কঠিন), ১৫–১৬ (কঠিন)।
+
+কার্টুন গল্প (কার সঙ্গে কেমন ব্যবহার) আর প্রতিদিনের মিশন চাকা।

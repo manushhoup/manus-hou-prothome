@@ -5,7 +5,7 @@ const WORDS=["ভালো মানুষ হওয়া একদিনের
 const STAGES=[[0,"বীজ"],[1,"অঙ্কুর"],[5,"চারা"],[15,"গাছ"],[35,"ফুলে ভরা গাছ"],[70,"ফলবান গাছ"]];
 /* lesson 10, good deed 5, best result of each exam: 10 per correct answer */
 const score=()=>{const best={};for(const e of S.exams)best[e.kind]=Math.max(best[e.kind]||0,e.score);
-  return Object.keys(S.lessons).length*10+deedCount()*5+Object.values(best).reduce((a,b)=>a+b,0)*10};
+  return Object.keys(S.lessons).length*10+deedCount()*5+Object.values(best).reduce((a,b)=>a+b,0)*10+Object.keys(S.toons||{}).length*20+(S.missions||0)*10};
 const deedCount=()=>Object.values(S.deeds||{}).reduce((a,d)=>a+d.length,0);
 const stageOf=n=>STAGES.reduce((s,x,i)=>n>=x[0]?i:s,0);
 function treeSvg(level){
@@ -44,13 +44,15 @@ home(){
   <div class="who"><div class="me-name"><h1>${esc(S.name||(user&&user.email.split("@")[0])||"বন্ধু")}</h1><span class="muted">বয়স ${age().age}</span></div>
   <button class="score" data-go="me" aria-label="তোমার স্কোর ${bn(score())}"><b>${bn(score())}</b><span>⭐ স্কোর</span></button><img src="logo.png" alt="লোগো"></div>
   <section class="hero garden">${treeSvg(lv)}<div><div class="big">${STAGES[lv][1]}</div><p>${bn(n)}টি ভালো কাজ · 🔥 ${bn(streak())} দিন</p>${next?bar(n-STAGES[lv][0],next[0]-STAGES[lv][0])+`<p>আর ${bn(next[0]-n)}টি ভালো কাজে: ${next[1]}</p>`:`<p>তোমার গাছ এখন ফল দিচ্ছে 🌳</p>`}</div></section>
+  <button class="feature f1" data-go="toons"><span>🎬</span><span class="grow"><b>কার্টুন গল্প</b><small>কার সাথে কেমন ব্যবহার করবে</small></span><em>▶</em></button>
+  <button class="feature f2" data-go="wheel"><span>🎡</span><span class="grow"><b>মিশন চাকা</b><small>ঘোরাও, করো, পয়েন্ট জেতো</small></span><em>›</em></button>
   <h2>আজকের ৩টি ধাপ <span class="tag">${bn(steps)}/${bn(3)}</span></h2>
   ${step(read,"একটি পাঠ পড়ো",topic?PATHS[topic].items[li][0].split(" · ")[1]:"সব পাঠ শেষ, যেকোনোটি আবার পড়ো",topic?`lesson/${topic}/${li}`:"learn")}
   <div class="card"><div class="row"><span class="dot ${mine.length?"ok":""}">${mine.length?"✓":""}</span><span class="grow"><h3>আজ কোন ভালো কাজটি করলে?</h3><span class="muted">যা সত্যিই করেছ, শুধু তাতে চাপ দাও</span></span></div>
   <div class="deeds">${DEEDS.map((d,i)=>`<button class="deed ${mine.includes(i)?"on":""}" aria-pressed="${mine.includes(i)}" data-act="deed" data-id="${i}">${d}</button>`).join("")}</div></div>
   ${step(thought,"দিন শেষে একটু ভাবো","৩টি ছোট প্রশ্ন","reflect")}
   <h2>আরও</h2><div class="grid">${tile("learn","📚","পড়ো")}${tile("videos","▶️","ভিডিও")}${tile("brain","🧠","খেলো ও ভাবো")}${tile("calm","🌬️","একটু থামো")}</div>
-  ${myLevel()===3?`<button class="btn alt" data-go="work">ওয়ার্কশপ ও ওয়ার্কশিট</button>`:""}`;
+`;
 },
 calm:()=>`<button class="back" data-go="home">‹ হোম</button><h1>একটু থামো</h1><p class="muted">বৃত্ত বড় হলে শ্বাস নাও, ছোট হলে ধীরে ছাড়ো। আরাম না লাগলে স্বাভাবিকভাবে শ্বাস নাও।</p><div class="breath" aria-hidden="true"><i></i></div>
 <div class="card"><h3>১. থামো</h3><p>এখনই উত্তর দিতে হবে না।</p><h3>২. বোঝো</h3><p>আমি কী অনুভব করছি? অন্যজন হয়তো কী অনুভব করছে?</p><h3>৩. সম্মান দাও</h3><p>এমনভাবে বলো, যেভাবে তুমি শুনতে চাইতে।</p><h3>৪. কাজ করো</h3><p>যে কাজটির জন্য পরে আফসোস হবে না, সেটি করো।</p></div>
