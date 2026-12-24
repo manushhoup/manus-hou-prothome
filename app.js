@@ -33,7 +33,10 @@ function mastery(k){
   for(const e of S.exams){const t=e.topics[k]; if(t&&(e.kind===k||e.kind===FINAL)){const p=pct(t[0],t[1]); if(best===null||p>best)best=p}}
   return best;
 }
-const card=k=>`<button class="card" data-go="path/${k}"><div class="emoji">${ICONS[k]}</div><h3>${name(k)}</h3><div class="muted">${bn(done(k))}/${bn(PATHS[k].items.length)} পাঠ</div>${bar(done(k),PATHS[k].items.length)}</button>`;
+const card=k=>{const p=PATHS[k],n=keys.indexOf(k)+1;return `<article class="card topic t${n}"><div class="top"><span class="icon" aria-hidden="true">${ICONS[k]}</span><span class="num">${bn("0"+n)}</span></div>
+<div class="label">${p.title.split(" · ")[0]}</div><h3>${name(k)}</h3><div class="muted">${bn(done(k))}/${bn(p.items.length)} পাঠ শেষ</div><p class="desc">${p.intro}</p>
+<div class="tags">${p.items.slice(0,3).map(x=>`<span>${x[0].split(" · ")[1]}</span>`).join("")}</div>${bar(done(k),p.items.length)}
+<div class="actions"><button class="btn" data-go="path/${k}">পড়ো →</button><button class="btn line" data-act="exam" data-id="${k}">পরীক্ষা দাও</button></div></article>`};
 
 /* ---------- exam ---------- */
 function start(kind,practice){
@@ -79,7 +82,7 @@ home(){
   ${next?`<h2>যেখানে ছিলে</h2>${card(next)}`:`<div class="box">🎉 সব পাঠ শেষ! এবার চূড়ান্ত পরীক্ষা দাও।</div>`}
   <button class="btn alt" data-go="work">ওয়ার্কশপ, ওয়ার্কশিট ও গাইড</button>`;
 },
-learn:()=>`<h1>শেখার বিষয়</h1><p class="muted">${bn(keys.length)}টি বিষয়, ${bn(total())}টি পাঠ</p><div class="grid">${keys.map(card).join("")}</div>`,
+learn:()=>`<h1>শেখার বিষয়</h1><p class="muted">${bn(keys.length)}টি বিষয়, ${bn(total())}টি পাঠ</p><div class="topics">${keys.map(card).join("")}</div>`,
 path(k){
   const p=PATHS[k];
   return `<button class="back" data-go="learn">‹ সব বিষয়</button><h1>${ICONS[k]} ${name(k)}</h1><p class="muted">${p.intro}</p>${bar(done(k),p.items.length)}<h2>পাঠ</h2>`+
