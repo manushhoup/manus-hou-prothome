@@ -3,6 +3,9 @@
 const DEEDS=["সত্য বলেছি","কাউকে সাহায্য করেছি","ধন্যবাদ দিয়েছি","মন দিয়ে শুনেছি","রাগ সামলেছি","ভুল মেনে ক্ষমা চেয়েছি"];
 const WORDS=["ভালো মানুষ হওয়া একদিনের কাজ নয়, প্রতিদিনের ছোট সিদ্ধান্ত।","কেউ না দেখলেও যা ঠিক, তা-ই করো।","নরম একটি কথা কারও পুরো দিন বদলে দিতে পারে।","আগে বোঝো, তারপর বলো।","ভুল হওয়া স্বাভাবিক; স্বীকার করা সাহসের।","যে তোমাকে কিছু দিতে পারে না, তার সঙ্গেও ভদ্র থেকো।","আজ কারও ভার একটু হালকা করো।"];
 const STAGES=[[0,"বীজ"],[1,"অঙ্কুর"],[5,"চারা"],[15,"গাছ"],[35,"ফুলে ভরা গাছ"],[70,"ফলবান গাছ"]];
+/* lesson 10, good deed 5, best result of each exam: 10 per correct answer */
+const score=()=>{const best={};for(const e of S.exams)best[e.kind]=Math.max(best[e.kind]||0,e.score);
+  return Object.keys(S.lessons).length*10+deedCount()*5+Object.values(best).reduce((a,b)=>a+b,0)*10};
 const deedCount=()=>Object.values(S.deeds||{}).reduce((a,d)=>a+d.length,0);
 const stageOf=n=>STAGES.reduce((s,x,i)=>n>=x[0]?i:s,0);
 function treeSvg(level){
@@ -31,14 +34,15 @@ const tile=(go,icon,title)=>`<button class="card" data-go="${go}"><div class="em
 
 const GROW_VIEWS={
 home(){
-  const today=day(), h=new Date().getHours(), greet=h<5?"শুভ রাত্রি":h<12?"শুভ সকাল":h<16?"শুভ দুপুর":h<18?"শুভ বিকেল":"শুভ সন্ধ্যা";
+  const today=day();
   const n=deedCount(), lv=stageOf(n), next=STAGES[lv+1], mine=(S.deeds||{})[today]||[];
   const topic=keys.find(k=>done(k)<PATHS[k].items.length);
   const li=topic?PATHS[topic].items.findIndex((_,i)=>!S.lessons[topic+":"+i]):-1;
   const read=Object.values(S.lessons).includes(today), thought=!!(S.reflect||{})[today];
   const steps=[read,mine.length>0,thought].filter(Boolean).length;
-  return `<div class="head"><div><div class="muted">${greet}${S.name?", "+esc(S.name):""} · <button class="chip-age" data-go="age">${age().age} ✎</button></div><h1>মানুষ হও প্রথমে</h1></div><img src="logo.png" alt="লোগো"></div>
-  <figure class="banner"><img src="banner.jpg" alt="মানুষ হও প্রথমে ব্যানার" onerror="this.parentNode.remove()"></figure>
+  return `<div class="homebar"><button class="back" data-go="age">‹ পিছনে</button><b>মানুষ হও প্রথমে</b></div>
+  <div class="who"><div class="me-name"><h1>${esc(S.name||(user&&user.email.split("@")[0])||"বন্ধু")}</h1><span class="muted">বয়স ${age().age}</span></div>
+  <button class="score" data-go="me" aria-label="তোমার স্কোর ${bn(score())}"><b>${bn(score())}</b><span>⭐ স্কোর</span></button><img src="logo.png" alt="লোগো"></div>
   <section class="hero garden">${treeSvg(lv)}<div><div class="big">${STAGES[lv][1]}</div><p>${bn(n)}টি ভালো কাজ · 🔥 ${bn(streak())} দিন</p>${next?bar(n-STAGES[lv][0],next[0]-STAGES[lv][0])+`<p>আর ${bn(next[0]-n)}টি ভালো কাজে: ${next[1]}</p>`:`<p>তোমার গাছ এখন ফল দিচ্ছে 🌳</p>`}</div></section>
   <h2>আজকের ৩টি ধাপ <span class="tag">${bn(steps)}/${bn(3)}</span></h2>
   ${step(read,"একটি পাঠ পড়ো",topic?PATHS[topic].items[li][0].split(" · ")[1]:"সব পাঠ শেষ, যেকোনোটি আবার পড়ো",topic?`lesson/${topic}/${li}`:"learn")}

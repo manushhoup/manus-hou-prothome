@@ -129,6 +129,7 @@ me(){
   ${S.notes.length?`<h2>আগের ভাবনা</h2>`:""}
   ${S.notes.map((n,i)=>`<div class="card"><div class="muted">${bn(esc(n.d))}</div><p class="note">${esc(n.t)}</p><button class="back" data-act="delnote" data-id="${i}">মুছে ফেলো</button></div>`).join("")}
   ${native?`<h2>দৈনিক রিমাইন্ডার</h2><div class="card"><input type="time" id="time" value="${esc(S.reminder||"20:00")}" aria-label="রিমাইন্ডারের সময়"><button class="btn" data-act="remind">${S.reminder?"সময় হালনাগাদ করো":"চালু করো"}</button>${S.reminder?`<button class="btn alt" data-act="unremind">বন্ধ করো</button>`:""}<p class="muted" id="msg" role="status"></p></div>`:""}
+  <p class="muted">⭐ স্কোর ${bn(score())} · প্রতি পাঠে ১০, ভালো কাজে ৫, পরীক্ষার সেরা ফলের প্রতি সঠিক উত্তরে ১০</p>
   <h2>বয়স ও স্তর</h2><button class="btn alt" data-act="changelevel">${age().age} · ${age().name} (বদলাও)</button>
   <h2>শব্দ</h2>${soundButton()}
   <button class="btn alt" data-go="guide">শিক্ষক ও অভিভাবকদের গাইড</button>
@@ -152,7 +153,8 @@ function render(keep){
   if(!S.level){$("#nav").hidden=true;mountVideo(null);$("#view").innerHTML=levelView();return}
   const [n,...args]=route(), y=scrollY, v=$("#view");
   try{v.innerHTML=views[n](...args)}catch(e){location.hash="home";return}
-  if(n!=="home"&&!v.querySelector(".back[data-go]")) v.insertAdjacentHTML("afterbegin",'<button class="back" data-act="goback">‹ পিছনে</button>');
+  $("#nav").hidden=n==="age";
+  if(n!=="home"&&n!=="age"&&!v.querySelector(".back[data-go]")) v.insertAdjacentHTML("afterbegin",'<button class="back" data-act="goback">‹ পিছনে</button>');
   v.style.animation=keep?"none":"";
   const tab={puzzle:"home",brain:"home",story:"home",review:"home",memory:"home",focus:"home",care:"home",calm:"home",reflect:"home",video:"videos",challenge:"home",path:"learn",lesson:"learn",exam:"exams",work:"home",sheetA:"home",sheetB:"home",sheetC:"home",tracker:"home",guide:"home",parents:"home"}[n]||n;
   $("#nav").innerHTML=TABS.map(([k,i,l])=>`<button data-go="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}><span aria-hidden="true">${i}</span>${l}</button>`).join("");
@@ -185,7 +187,7 @@ const acts={
     const first=!S.level;
     if(!first&&S.level!==+n){if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল হবে। বদলাবে?"))return;ex=null;game=null;puzzle={i:0,pick:null}}
     S.level=+n;save();
-    if(first){location.hash="";render()}else goBack()},
+    location.hash="home";if(first)render()},
   goback(){goBack()},
   changelevel(){location.hash="age"},
   ...AUTH_ACTS,
