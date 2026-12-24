@@ -132,10 +132,10 @@ me(){
   <h2>গোপনীয়তা</h2><div class="card"><p class="muted">কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই। তোমার ফল ও লেখা এই ডিভাইসেই থাকে।</p><button class="btn danger" data-act="reset">সব তথ্য মুছে ফেলো</button></div>`;
 }
 };
-Object.assign(views,EXTRA,VIDEO_VIEWS);
+Object.assign(views,EXTRA,VIDEO_VIEWS,GROW_VIEWS);
 
 
-const TABS=[["home","🏠","হোম"],["learn","📚","শেখো"],["exams","📝","পরীক্ষা"],["videos","▶️","ভিডিও"],["me","📈","অগ্রগতি"]];
+const TABS=[["home",ICON_HOME,"হোম"],["learn",ICON_BOOK,"শেখো"],["exams",ICON_EXAM,"পরীক্ষা"],["videos",ICON_PLAY,"ভিডিও"],["me",ICON_GROW,"অগ্রগতি"]];
 const route=()=>{const r=location.hash.slice(1).split("/");return Object.hasOwn(views,r[0])?r:["home"]};
 function render(keep){
   $("#nav").hidden=needLogin();
@@ -144,7 +144,7 @@ function render(keep){
   const [n,...args]=route(), y=scrollY, v=$("#view");
   try{v.innerHTML=views[n](...args)}catch(e){location.hash="home";return}
   v.style.animation=keep?"none":"";
-  const tab={video:"videos",challenge:"home",path:"learn",lesson:"learn",exam:"exams",work:"home",sheetA:"home",sheetB:"home",sheetC:"home",tracker:"home",guide:"home",parents:"home"}[n]||n;
+  const tab={calm:"home",reflect:"home",video:"videos",challenge:"home",path:"learn",lesson:"learn",exam:"exams",work:"home",sheetA:"home",sheetB:"home",sheetC:"home",tracker:"home",guide:"home",parents:"home"}[n]||n;
   $("#nav").innerHTML=TABS.map(([k,i,l])=>`<button data-go="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}><span aria-hidden="true">${i}</span>${l}</button>`).join("");
   scrollTo(0,keep?y:0);
   mountVideo(n==="video"?args[0]:null);
@@ -171,7 +171,8 @@ async function share(){
 const startSafe=(k,practice)=>{if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল করে নতুনটি শুরু করবে?"))return;start(k,practice)};
 const acts={
   ...AUTH_ACTS,
-  lesson(id){if(S.lessons[id])delete S.lessons[id];else{S.lessons[id]=1;markToday()}save();render(true)},
+  ...GROW_ACTS,
+  lesson(id){if(S.lessons[id])delete S.lessons[id];else{S.lessons[id]=day();markToday()}save();render(true)},
   ch(i){if(S.challenge[i])delete S.challenge[i];else{S.challenge[i]=day();markToday()}save();render(true)},
   exam:k=>startSafe(k,false), practice:k=>startSafe(k,true), again:()=>start(ex.kind,ex.practice),
   pick(i){if(ex.practice&&ex.ans[ex.i]!==undefined)return;ex.ans[ex.i]=ex.qs[ex.i].opts[+i];render(true)},

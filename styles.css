@@ -72,3 +72,15 @@ nav{background:#0f1a30;border-color:var(--line)}nav button{max-width:200px;margi
 nav[hidden]{display:none}.auth{max-width:420px;margin:auto;text-align:center}.auth img{width:96px;height:96px;border-radius:24px;background:#fff}
 .auth form{text-align:left;margin-top:16px}.auth label{display:block;margin-bottom:12px}
 input[type=email],input[type=password]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+/* daily practice */
+.garden{display:flex;align-items:center;gap:14px;background:linear-gradient(140deg,#10294d,#0e4f63)}
+.garden svg{width:42%;max-width:190px;flex:none}.garden>div{flex:1;min-width:0}.garden .big{font-size:24px}.garden p{margin:4px 0}
+.quote{text-align:center;color:#cfe3ff;font-size:15px;margin:22px 12px}
+.step{margin-bottom:14px}.deeds{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.deed{border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:42px;font-size:14px}
+.deed.on{background:var(--greensoft);border-color:var(--green);color:var(--green);font-weight:700}.deed.on::before{content:"✓ "}
+.calm-link{background:linear-gradient(135deg,#1c2350,#2a1f55)}
+.breath{display:grid;place-items:center;height:220px}
+.breath i{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#7dd3fc,#2563eb66 70%,transparent);animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.45)}40%{transform:scale(1)}}
+nav .ico{display:block;width:23px;height:23px;margin:2px auto 3px}nav button span{line-height:0}
