@@ -19,3 +19,5 @@
 
 **Category:** Education
 **Keywords (App Store):** values,manners,empathy,character,bangla,habit,kindness,shikkha
+
+বয়স অনুযায়ী তিন স্তর: ১১–১২ (সহজ), ১৩–১৪ (একটু কঠিন), ১৫–১৬ (কঠিন)।

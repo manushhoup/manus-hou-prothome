@@ -72,7 +72,7 @@ document.addEventListener("click",e=>{
     else if(a==="pick"){ /* exams stay neutral so the sound never gives the answer away */
       if(ex&&ex.practice&&!before.answered)(ex.ans[ex.i]===ex.qs[ex.i].right?SFX.good:SFX.oops)();else SFX.tap()}
     else if(a==="next"&&ex&&ex.result&&!before.done)(ex.result.score/ex.result.total>=.6?SFX.cheer:SFX.tap)();
-    else if(a==="solve")(puzzle.pick===PUZZLES[puzzle.i][1]?SFX.good:SFX.oops)();
+    else if(a==="solve")(puzzle.pick===nowPuzzle()[1]?SFX.good:SFX.oops)();
     else if(a==="colour")(game.score>before.score?SFX.good:SFX.oops)();
     else SFX.tap();
   },0);

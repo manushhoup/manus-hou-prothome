@@ -37,18 +37,16 @@ home(){
   const li=topic?PATHS[topic].items.findIndex((_,i)=>!S.lessons[topic+":"+i]):-1;
   const read=Object.values(S.lessons).includes(today), thought=!!(S.reflect||{})[today];
   const steps=[read,mine.length>0,thought].filter(Boolean).length;
-  return `<div class="head"><div><div class="muted">${greet}${S.name?", "+esc(S.name):""}</div><h1>মানুষ হও প্রথমে</h1></div><img src="logo.png" alt="লোগো"></div>
+  return `<div class="head"><div><div class="muted">${greet}${S.name?", "+esc(S.name):""} · ${age().name}</div><h1>মানুষ হও প্রথমে</h1></div><img src="logo.png" alt="লোগো"></div>
   <figure class="banner"><img src="banner.jpg" alt="মানুষ হও প্রথমে ব্যানার" onerror="this.parentNode.remove()"></figure>
   <section class="hero garden">${treeSvg(lv)}<div><div class="big">${STAGES[lv][1]}</div><p>${bn(n)}টি ভালো কাজ · 🔥 ${bn(streak())} দিন</p>${next?bar(n-STAGES[lv][0],next[0]-STAGES[lv][0])+`<p>আর ${bn(next[0]-n)}টি ভালো কাজে: ${next[1]}</p>`:`<p>তোমার গাছ এখন ফল দিচ্ছে 🌳</p>`}</div></section>
-  <p class="quote">“${WORDS[new Date().getDay()]}”</p>
   <h2>আজকের ৩টি ধাপ <span class="tag">${bn(steps)}/${bn(3)}</span></h2>
   ${step(read,"একটি পাঠ পড়ো",topic?PATHS[topic].items[li][0].split(" · ")[1]:"সব পাঠ শেষ, যেকোনোটি আবার পড়ো",topic?`lesson/${topic}/${li}`:"learn")}
   <div class="card"><div class="row"><span class="dot ${mine.length?"ok":""}">${mine.length?"✓":""}</span><span class="grow"><h3>আজ কোন ভালো কাজটি করলে?</h3><span class="muted">যা সত্যিই করেছ, শুধু তাতে চাপ দাও</span></span></div>
   <div class="deeds">${DEEDS.map((d,i)=>`<button class="deed ${mine.includes(i)?"on":""}" aria-pressed="${mine.includes(i)}" data-act="deed" data-id="${i}">${d}</button>`).join("")}</div></div>
   ${step(thought,"দিন শেষে একটু ভাবো","৩টি ছোট প্রশ্ন","reflect")}
-  <button class="card row calm-link" data-go="calm"><span class="dot">🌬️</span><span class="grow"><h3>রাগ বা মন খারাপ? একটু থামো</h3><span class="muted">উত্তর দেওয়ার আগে ১ মিনিট</span></span><span class="muted">›</span></button>
-  <button class="card row brain-link" data-go="brain"><span class="dot">🧠</span><span class="grow"><h3>মস্তিষ্কের চর্চা</h3><span class="muted">গল্প, মনে রাখা ও মনোযোগের খেলা</span></span><span class="muted">›</span></button>
-  <h2>আরও</h2><div class="grid">${tile("videos","▶️","লেকচার ভিডিও")}${tile("exams","📝","পরীক্ষা দাও")}${tile("work","🧭","ওয়ার্কশপ")}${tile("challenge","🎯","৭ দিনের চ্যালেঞ্জ")}</div>`;
+  <h2>আরও</h2><div class="grid">${tile("learn","📚","পড়ো")}${tile("videos","▶️","ভিডিও")}${tile("brain","🧠","খেলো ও ভাবো")}${tile("calm","🌬️","একটু থামো")}</div>
+  ${myLevel()===3?`<button class="btn alt" data-go="work">ওয়ার্কশপ ও ওয়ার্কশিট</button>`:""}`;
 },
 calm:()=>`<button class="back" data-go="home">‹ হোম</button><h1>একটু থামো</h1><p class="muted">বৃত্ত বড় হলে শ্বাস নাও, ছোট হলে ধীরে ছাড়ো। আরাম না লাগলে স্বাভাবিকভাবে শ্বাস নাও।</p><div class="breath" aria-hidden="true"><i></i></div>
 <div class="card"><h3>১. থামো</h3><p>এখনই উত্তর দিতে হবে না।</p><h3>২. বোঝো</h3><p>আমি কী অনুভব করছি? অন্যজন হয়তো কী অনুভব করছে?</p><h3>৩. সম্মান দাও</h3><p>এমনভাবে বলো, যেভাবে তুমি শুনতে চাইতে।</p><h3>৪. কাজ করো</h3><p>যে কাজটির জন্য পরে আফসোস হবে না, সেটি করো।</p></div>

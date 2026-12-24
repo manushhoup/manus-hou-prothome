@@ -37,7 +37,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
 /* best score per topic, from topic exams and final-exam questions */
 function mastery(k){
   let best=null;
-  for(const e of S.exams){const t=e.topics[k]; if(t&&(e.kind===k||e.kind===FINAL)){const p=pct(t[0],t[1]); if(best===null||p>best)best=p}}
+  for(const e of S.exams){if((e.level||1)!==myLevel())continue;const t=e.topics[k]; if(t&&(e.kind===k||e.kind===FINAL)){const p=pct(t[0],t[1]); if(best===null||p>best)best=p}}
   return best;
 }
 const card=k=>{const p=PATHS[k],n=keys.indexOf(k)+1;return `<article class="card topic t${n}"><div class="top"><span class="icon" aria-hidden="true">${ICONS[k]}</span><span class="num">${bn("0"+n)}</span></div>
@@ -47,15 +47,15 @@ const card=k=>{const p=PATHS[k],n=keys.indexOf(k)+1;return `<article class="card
 
 /* ---------- exam ---------- */
 function start(kind,practice){
-  const src=kind===FINAL?keys.flatMap(k=>shuffle(PATHS[k].quiz).slice(0,3).map(q=>[k,q])):(PATHS[kind]?PATHS[kind].quiz:videoById(kind).questions).map(q=>[kind,q]);
+  const src=kind===FINAL?keys.flatMap(k=>shuffle(bank(k)).slice(0,3).map(q=>[k,q])):PATHS[kind]?shuffle(bank(kind)).slice(0,5).map(q=>[kind,q]):videoById(kind).questions.map(q=>[kind,q]);
   const qs=shuffle(src).map(([k,q])=>({k,q:q[0],right:q[1],opts:shuffle(q.slice(1))}));
-  ex={kind,practice,qs,i:0,ans:[],end:practice?0:Date.now()+qs.length*45000,result:null};
+  ex={kind,practice,qs,i:0,ans:[],end:practice?0:Date.now()+qs.length*age().seconds*1000,result:null};
   if(location.hash==="#exam") render(); else location.hash="exam";
 }
 function finish(){
   const topics={};let score=0;
   ex.qs.forEach((q,i)=>{const ok=ex.ans[i]===q.right;const t=topics[q.k]||(topics[q.k]=[0,0]);t[1]++;if(ok){t[0]++;score++}});
-  ex.result={kind:ex.kind,d:day(),score,total:ex.qs.length,topics};
+  ex.result={level:myLevel(),kind:ex.kind,d:day(),score,total:ex.qs.length,topics};
   if(!ex.practice){S.exams.unshift(ex.result);S.exams=S.exams.slice(0,100);markToday();save()}
   render();
 }
@@ -93,21 +93,21 @@ home(){
 learn:()=>`<h1>শেখার বিষয়</h1><p class="muted">${bn(keys.length)}টি বিষয়, ${bn(total())}টি পাঠ</p><div class="topics">${keys.map(card).join("")}</div>`,
 path(k){
   const p=PATHS[k];
-  return `<button class="back" data-go="learn">‹ সব বিষয়</button><h1>${ICONS[k]} ${name(k)}</h1><p class="muted">${p.intro}</p>${chart3d("তোমার অগ্রগতি",[["পড়া",pct(done(k),p.items.length),"#38bdf8"],["পরীক্ষা",mastery(k),"#34d399"]])}<h2>পাঠ</h2>`+
+  return `<button class="back" data-go="learn">‹ সব বিষয়</button><h1>${ICONS[k]} ${name(k)}</h1><p class="muted">${p.intro}</p>${bar(done(k),p.items.length)}<h2>পাঠ</h2>`+
   p.items.map((x,i)=>{const ok=S.lessons[k+":"+i];return `<button class="card row" data-go="lesson/${k}/${i}"><span class="dot ${ok?"ok":""}">${ok?"✓":bn(i+1)}</span><span class="grow"><h3>${x[0]}</h3></span><span class="muted">›</span></button>`}).join("")+
-  `<button class="btn" data-act="exam" data-id="${k}">পরীক্ষা দাও (${bn(p.quiz.length)}টি প্রশ্ন)</button><button class="btn alt" data-act="practice" data-id="${k}">অনুশীলন করো</button>`;
+  `<button class="btn" data-act="exam" data-id="${k}">পরীক্ষা দাও (${bn(5)}টি প্রশ্ন)</button><button class="btn alt" data-act="practice" data-id="${k}">অনুশীলন করো</button>`;
 },
 lesson(k,i){
   i=+i;const x=PATHS[k].items[i], id=k+":"+i, ok=S.lessons[id], more=i+1<PATHS[k].items.length;
   return `<button class="back" data-go="path/${k}">‹ ${name(k)}</button><span class="tag">পাঠ ${bn(i+1)}/${bn(PATHS[k].items.length)}</span><h1>${x[0]}</h1>${scene(k,i)}
-  <div class="card"><p><b>${x[1]}</b></p><p>${x[3]}</p><div class="box"><b>বাস্তব উদাহরণ</b><p>${x[2]}</p></div></div>
-  <div class="box"><b>আজ করে দেখো</b><p>${x[4]}</p></div>
+  <div class="card"><p><b>${x[1]}</b></p>${myLevel()>1?`<p>${x[3]}</p>`:""}<div class="box"><b>বাস্তব উদাহরণ</b><p>${x[2]}</p></div></div>
+  <div class="box"><b>আজ করে দেখো</b><p>${x[4]}</p></div>${myLevel()===3?`<div class="box"><b>গভীরে ভাবো</b><p>${DEEP[k]}</p></div>`:""}
   <button class="btn ${ok?"done":""}" data-act="lesson" data-id="${id}">${ok?"✓ শেখা হয়েছে":"পড়েছি ও বুঝেছি"}</button>
   <button class="btn alt" data-go="${more?`lesson/${k}/${i+1}`:`path/${k}`}">${more?"পরের পাঠ ›":"পরীক্ষায় যাও ›"}</button>`;
 },
 exams(){
   const running=ex&&!ex.result;
-  return `<h1>পরীক্ষা</h1><p class="muted">প্রতি প্রশ্নে ৪৫ সেকেন্ড। ${bn(PASS)}% পেলে উত্তীর্ণ। উত্তর দেখা যাবে শেষে।</p>
+  return `<h1>পরীক্ষা</h1><p class="muted">${age().name} স্তর · প্রতি প্রশ্নে ${bn(age().seconds)} সেকেন্ড। ${bn(PASS)}% পেলে উত্তীর্ণ। উত্তর দেখা যাবে শেষে।</p>
   ${running?`<button class="btn" data-go="exam">চলমান পরীক্ষায় ফিরে যাও</button>`:""}
   <label class="card" style="margin-top:12px"><b>তোমার নাম</b><input type="text" id="name" maxlength="40" value="${esc(S.name)}" placeholder="ফলাফলে দেখাবে"></label>
   <button class="card hero" data-act="exam" data-id="${FINAL}"><h3>🏆 চূড়ান্ত পরীক্ষা</h3><p>সব বিষয় থেকে ${bn(keys.length*3)}টি প্রশ্ন</p></button>`+
@@ -124,12 +124,14 @@ exam(){
 challenge:()=>`<h1>৭ দিনের চ্যালেঞ্জ</h1><p class="muted">প্রতিদিন একটি করে। করা হলে চাপ দাও।</p>${bar(Object.keys(S.challenge).length,7)}<div style="margin-top:14px">${CHALLENGES.map((c,i)=>`<button class="card row" aria-pressed="${!!S.challenge[i]}" data-act="ch" data-id="${i}"><span class="dot ${S.challenge[i]?"ok":""}">${S.challenge[i]?"✓":bn(i+1)}</span><span class="grow">${c}</span></button>`).join("")}</div>`,
 me(){
   return `<h1>আমার অগ্রগতি</h1><div class="stats" style="margin-top:14px"><div class="card"><b>${bn(streak())}</b>টানা দিন</div><div class="card"><b>${bn(Object.keys(S.lessons).length)}</b>পাঠ</div><div class="card"><b>${bn(S.exams.length)}</b>পরীক্ষা</div></div>
-  <h2>কতটুকু শিখেছি</h2>${chart3d("পড়া",keys.map(k=>[ICONS[k],pct(done(k),PATHS[k].items.length)]))}${chart3d("পরীক্ষার সেরা ফল",keys.map(k=>[ICONS[k],mastery(k)]))}${keys.map(k=>{const m=mastery(k);return `<div class="card"><b>${ICONS[k]} ${name(k)}</b><div class="muted">পড়া ${bn(pct(done(k),PATHS[k].items.length))}% · পরীক্ষা ${m===null?"বাকি":bn(m)+"% ("+level(m)+")"}</div>${bar(m||0,100)}</div>`}).join("")}
+  <h2>কতটুকু শিখেছি</h2>${chart3d("পড়া",keys.map(k=>[ICONS[k],pct(done(k),PATHS[k].items.length)]))}${chart3d("পরীক্ষার সেরা ফল",keys.map(k=>[ICONS[k],mastery(k)]))}
   <h2>পরীক্ষার ইতিহাস</h2>${S.exams.length?S.exams.slice(0,10).map(e=>`<div class="card row"><span class="grow"><b>${name(e.kind)}</b><div class="muted">${bn(e.d)} · ${bn(e.score)}/${bn(e.total)}</div></span><span class="tag">${bn(pct(e.score,e.total))}%</span></div>`).join(""):`<p class="muted">এখনো কোনো পরীক্ষা দাওনি।</p>`}
-  <h2>ভাবনার ডায়েরি</h2><div class="card"><textarea id="note" maxlength="1000" placeholder="আজ কোন ভালো কাজটি করলে?" aria-label="ভাবনা লেখো"></textarea><button class="btn" data-act="note">সংরক্ষণ করো</button></div>
+  ${S.notes.length?`<h2>আগের ভাবনা</h2>`:""}
   ${S.notes.map((n,i)=>`<div class="card"><div class="muted">${bn(esc(n.d))}</div><p class="note">${esc(n.t)}</p><button class="back" data-act="delnote" data-id="${i}">মুছে ফেলো</button></div>`).join("")}
   ${native?`<h2>দৈনিক রিমাইন্ডার</h2><div class="card"><input type="time" id="time" value="${esc(S.reminder||"20:00")}" aria-label="রিমাইন্ডারের সময়"><button class="btn" data-act="remind">${S.reminder?"সময় হালনাগাদ করো":"চালু করো"}</button>${S.reminder?`<button class="btn alt" data-act="unremind">বন্ধ করো</button>`:""}<p class="muted" id="msg" role="status"></p></div>`:""}
+  <h2>বয়স ও স্তর</h2><button class="btn alt" data-act="changelevel">${age().age} · ${age().name} (বদলাও)</button>
   <h2>শব্দ</h2>${soundButton()}
+  <button class="btn alt" data-go="guide">শিক্ষক ও অভিভাবকদের গাইড</button>
   ${accountCard()}
   <h2>গোপনীয়তা</h2><div class="card"><p class="muted">কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই। তোমার ফল ও লেখা এই ডিভাইসেই থাকে।</p><button class="btn danger" data-act="reset">সব তথ্য মুছে ফেলো</button></div>`;
 }
@@ -143,6 +145,7 @@ function render(keep){
   $("#nav").hidden=needLogin();
   if(needLogin()){mountVideo(null);$("#view").innerHTML=authView();return}
   if(ex&&!ex.result&&!ex.practice&&Date.now()>=ex.end&&route()[0]==="exam") return finish();
+  if(!S.level){$("#nav").hidden=true;mountVideo(null);$("#view").innerHTML=levelView();return}
   const [n,...args]=route(), y=scrollY, v=$("#view");
   try{v.innerHTML=views[n](...args)}catch(e){location.hash="home";return}
   v.style.animation=keep?"none":"";
@@ -172,6 +175,8 @@ async function share(){
 }
 const startSafe=(k,practice)=>{if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল করে নতুনটি শুরু করবে?"))return;start(k,practice)};
 const acts={
+  setlevel(n){S.level=+n;save();location.hash="";render()},
+  changelevel(){if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল হবে। বদলাবে?"))return;ex=null;game=null;puzzle={i:0,pick:null};S.level=0;save();render()},
   ...AUTH_ACTS,
   ...GROW_ACTS,
   ...BRAIN_ACTS,

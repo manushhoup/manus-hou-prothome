@@ -1,11 +1,12 @@
 "use strict";
 /* lecture videos: the exam opens after 90% has actually been watched */
+const myVideos=()=>VIDEOS.filter(v=>!v.level||v.level===myLevel());
 const videoById=id=>VIDEOS.find(v=>v.id===id);
 const youtubeId=s=>{const m=String(s).match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/);return m?m[1]:""};
 let watchTimer=null, player=null;
 const seen={}; /* id -> seconds played in this visit */
 const VIDEO_VIEWS={
-videos:()=>`<h1>লেকচার ভিডিও</h1><p class="muted">ভিডিও দেখো, তারপর সেই ভিডিওর ওপর পরীক্ষা দাও।</p>`+(VIDEOS.length?`<div class="topics">${VIDEOS.map((v,i)=>{const best=mastery(v.id),w=(S.watched||{})[v.id];return `<button class="card topic t${i%7+1}" data-go="video/${v.id}"><div class="top"><span class="icon">▶️</span><span class="num">${bn(i+1)}</span></div><h3>${esc(v.title)}</h3><div class="muted">${w?"✓ দেখা হয়েছে":"এখনো দেখা হয়নি"}${best===null?"":" · সেরা "+bn(best)+"%"}</div></button>`}).join("")}</div>`:`<div class="box">শিগগিরই ভিডিও যোগ হবে।</div>`),
+videos:()=>`<h1>লেকচার ভিডিও</h1><p class="muted">ভিডিও দেখো, তারপর সেই ভিডিওর ওপর পরীক্ষা দাও।</p>`+(myVideos().length?`<div class="topics">${myVideos().map((v,i)=>{const best=mastery(v.id),w=(S.watched||{})[v.id];return `<button class="card topic t${i%7+1}" data-go="video/${v.id}"><div class="top"><span class="icon">▶️</span><span class="num">${bn(i+1)}</span></div><h3>${esc(v.title)}</h3><div class="muted">${w?"✓ দেখা হয়েছে":"এখনো দেখা হয়নি"}${best===null?"":" · সেরা "+bn(best)+"%"}</div></button>`}).join("")}</div>`:`<div class="box">শিগগিরই ভিডিও যোগ হবে।</div>`),
 video(id){
   const v=videoById(id); if(!v) return VIDEO_VIEWS.videos();
   const yt=youtubeId(v.src), ok=(S.watched||{})[id];
