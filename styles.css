@@ -67,3 +67,8 @@ main{max-width:920px}
 .btn.line{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn.alt{background:var(--soft);color:var(--navy);border:1px solid var(--line)}.btn.done{background:var(--greensoft);color:var(--green)}.btn.danger{background:var(--redsoft);color:var(--red)}
 nav{background:#0f1a30;border-color:var(--line)}nav button{max-width:200px;margin:auto}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-top:12px}.player>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+.q input{margin-top:8px}button.topic{width:100%}
+nav[hidden]{display:none}.auth{max-width:420px;margin:auto;text-align:center}.auth img{width:96px;height:96px;border-radius:24px;background:#fff}
+.auth form{text-align:left;margin-top:16px}.auth label{display:block;margin-bottom:12px}
+input[type=email],input[type=password]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}

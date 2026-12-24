@@ -6,13 +6,20 @@ const KEY="mhp-state-v2", PASS=60, FINAL="final";
 const blank=()=>({name:"",lessons:{},days:[],challenge:{},notes:[],exams:[],reminder:""});
 let S=blank(), ex=null, ticker=null;
 
+/* each account keeps its own progress on the device */
+const storeKey=()=>user?KEY+":"+user.uid:KEY;
 async function load(){
-  try{const raw=P.Preferences?(await P.Preferences.get({key:KEY})).value:localStorage.getItem(KEY); if(raw) S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
+  if(!user){try{const u=JSON.parse(await store.get(SESSION));if(u&&u.uid)user=u}catch(e){}}
+  if(needLogin()) return;
+  S=blank();
+  try{
+    let raw=await store.get(storeKey());
+    if(!raw&&user){raw=await store.get(KEY);if(raw){await store.set(storeKey(),raw);await store.remove(KEY)}} /* progress from before login */
+    if(raw) S=Object.assign(blank(),JSON.parse(raw));
+  }catch(e){}
+  if(user&&!S.name) S.name=user.name||"";
 }
-function save(){
-  const value=JSON.stringify(S);
-  try{ if(P.Preferences) P.Preferences.set({key:KEY,value}); else localStorage.setItem(KEY,value) }catch(e){}
-}
+function save(){ if(!needLogin()) store.set(storeKey(),JSON.stringify(S)) }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -20,7 +27,7 @@ const shift=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
 const markToday=()=>{if(!S.days.includes(day()))S.days.push(day())};
 function streak(){let i=S.days.includes(day())?0:-1,c=0;while(S.days.includes(shift(i))){c++;i--}return c}
 const keys=Object.keys(PATHS);
-const name=k=>k===FINAL?"চূড়ান্ত পরীক্ষা":PATHS[k].title.split(" · ")[1];
+const name=k=>k===FINAL?"চূড়ান্ত পরীক্ষা":PATHS[k]?PATHS[k].title.split(" · ")[1]:esc(videoById(k)?videoById(k).title:"ভিডিও পরীক্ষা");
 const total=()=>keys.reduce((a,k)=>a+PATHS[k].items.length,0);
 const done=k=>PATHS[k].items.filter((_,i)=>S.lessons[k+":"+i]).length;
 const pct=(a,b)=>b?Math.round(a/b*100):0;
@@ -40,7 +47,7 @@ const card=k=>{const p=PATHS[k],n=keys.indexOf(k)+1;return `<article class="card
 
 /* ---------- exam ---------- */
 function start(kind,practice){
-  const src=kind===FINAL?keys.flatMap(k=>shuffle(PATHS[k].quiz).slice(0,3).map(q=>[k,q])):PATHS[kind].quiz.map(q=>[kind,q]);
+  const src=kind===FINAL?keys.flatMap(k=>shuffle(PATHS[k].quiz).slice(0,3).map(q=>[k,q])):(PATHS[kind]?PATHS[kind].quiz:videoById(kind).questions).map(q=>[kind,q]);
   const qs=shuffle(src).map(([k,q])=>({k,q:q[0],right:q[1],opts:shuffle(q.slice(1))}));
   ex={kind,practice,qs,i:0,ans:[],end:practice?0:Date.now()+qs.length*45000,result:null};
   if(location.hash==="#exam") render(); else location.hash="exam";
@@ -63,7 +70,7 @@ function resultView(){
   return `<h1>${ex.practice?"অনুশীলনের ফল":"পরীক্ষার ফল"}</h1><p class="muted">${name(r.kind)}${S.name?" · "+esc(S.name):""}</p>
   <div class="hero" style="margin-top:12px"><div class="big">${bn(p)}%</div><p>${bn(r.total)}টির মধ্যে ${bn(r.score)}টি সঠিক · ${level(p)}</p>${bar(r.score,r.total)}</div>
   ${r.kind===FINAL?`<h2>কোন বিষয়ে কতটুকু শিখলে</h2>${Object.entries(r.topics).map(([k,t])=>`<div class="card"><b>${ICONS[k]} ${name(k)}</b> <span class="muted">${bn(t[0])}/${bn(t[1])}</span>${bar(t[0],t[1])}</div>`).join("")}`:""}
-  <h2>উত্তর মিলিয়ে দেখো</h2>${ex.qs.map((q,i)=>{const a=ex.ans[i],ok=a===q.right;return `<div class="card"><b>${bn(i+1)}. ${q.q}</b><div class="opt ${ok?"right":"wrong"}">${ok?"✓":"✗"} তোমার উত্তর: ${a||"দেওয়া হয়নি"}</div>${ok?"":`<div class="opt right">সঠিক: ${q.right}</div><button class="back" data-go="path/${q.k}">বিষয়টি আবার পড়ো ›</button>`}</div>`}).join("")}
+  <h2>উত্তর মিলিয়ে দেখো</h2>${ex.qs.map((q,i)=>{const a=ex.ans[i],ok=a===q.right;return `<div class="card"><b>${bn(i+1)}. ${q.q}</b><div class="opt ${ok?"right":"wrong"}">${ok?"✓":"✗"} তোমার উত্তর: ${a||"দেওয়া হয়নি"}</div>${ok?"":`<div class="opt right">সঠিক: ${q.right}</div><button class="back" data-go="${PATHS[q.k]?"path":"video"}/${q.k}">${PATHS[q.k]?"বিষয়টি আবার পড়ো":"ভিডিওটি আবার দেখো"} ›</button>`}</div>`}).join("")}
   <button class="btn" data-act="again">আবার দাও</button>${ex.practice?"":`<button class="btn alt" data-act="share">ফল শেয়ার করো</button>`}<p class="muted" id="msg" role="status"></p><button class="btn alt" data-go="exams">সব পরীক্ষা</button>`;
 }
 
@@ -74,7 +81,7 @@ home(){
   const next=keys.find(k=>done(k)<PATHS[k].items.length);
   return `<div class="head"><div><div class="muted">স্বাগতম ${S.name?esc(S.name):""} 🌱</div><h1>মানুষ হও প্রথমে</h1></div><img src="logo.png" alt="লোগো"></div>
   <section class="hero"><div class="big">${bn(pct(n,total()))}% শেখা</div><p>${bn(total())}টি পাঠের মধ্যে ${bn(n)}টি শেষ · 🔥 ${bn(streak())} দিন</p>${bar(n,total())}</section>
-  <h2>কী করতে চাও?</h2><div class="grid">
+  <h2>কী করতে চাও?</h2><button class="card hero" data-go="videos"><h3>▶️ লেকচার ভিডিও</h3><p>দেখো, তারপর পরীক্ষা দাও</p></button><div class="grid">
   <button class="card" data-go="learn"><div class="emoji">📚</div><h3>পড়ো ও শেখো</h3></button>
   <button class="card" data-go="exams"><div class="emoji">📝</div><h3>পরীক্ষা দাও</h3></button>
   <button class="card" data-go="challenge"><div class="emoji">🎯</div><h3>৭ দিনের চ্যালেঞ্জ</h3><div class="muted">${bn(c)}/${bn(7)}</div></button>
@@ -121,21 +128,26 @@ me(){
   <h2>ভাবনার ডায়েরি</h2><div class="card"><textarea id="note" maxlength="1000" placeholder="আজ কোন ভালো কাজটি করলে?" aria-label="ভাবনা লেখো"></textarea><button class="btn" data-act="note">সংরক্ষণ করো</button></div>
   ${S.notes.map((n,i)=>`<div class="card"><div class="muted">${bn(esc(n.d))}</div><p class="note">${esc(n.t)}</p><button class="back" data-act="delnote" data-id="${i}">মুছে ফেলো</button></div>`).join("")}
   ${native?`<h2>দৈনিক রিমাইন্ডার</h2><div class="card"><input type="time" id="time" value="${esc(S.reminder||"20:00")}" aria-label="রিমাইন্ডারের সময়"><button class="btn" data-act="remind">${S.reminder?"সময় হালনাগাদ করো":"চালু করো"}</button>${S.reminder?`<button class="btn alt" data-act="unremind">বন্ধ করো</button>`:""}<p class="muted" id="msg" role="status"></p></div>`:""}
-  <h2>গোপনীয়তা</h2><div class="card"><p class="muted">কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকিং নেই। তোমার নাম, ফল ও লেখা এই ডিভাইসেই থাকে।</p><button class="btn danger" data-act="reset">সব তথ্য মুছে ফেলো</button></div>`;
+  ${accountCard()}
+  <h2>গোপনীয়তা</h2><div class="card"><p class="muted">কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই। তোমার ফল ও লেখা এই ডিভাইসেই থাকে।</p><button class="btn danger" data-act="reset">সব তথ্য মুছে ফেলো</button></div>`;
 }
 };
-Object.assign(views,EXTRA);
+Object.assign(views,EXTRA,VIDEO_VIEWS);
 
-const TABS=[["home","🏠","হোম"],["learn","📚","শেখো"],["exams","📝","পরীক্ষা"],["challenge","🎯","চ্যালেঞ্জ"],["me","📈","অগ্রগতি"]];
+
+const TABS=[["home","🏠","হোম"],["learn","📚","শেখো"],["exams","📝","পরীক্ষা"],["videos","▶️","ভিডিও"],["me","📈","অগ্রগতি"]];
 const route=()=>{const r=location.hash.slice(1).split("/");return Object.hasOwn(views,r[0])?r:["home"]};
 function render(keep){
+  $("#nav").hidden=needLogin();
+  if(needLogin()){mountVideo(null);$("#view").innerHTML=authView();return}
   if(ex&&!ex.result&&!ex.practice&&Date.now()>=ex.end&&route()[0]==="exam") return finish();
   const [n,...args]=route(), y=scrollY, v=$("#view");
   try{v.innerHTML=views[n](...args)}catch(e){location.hash="home";return}
   v.style.animation=keep?"none":"";
-  const tab={path:"learn",lesson:"learn",exam:"exams",work:"home",sheetA:"home",sheetB:"home",sheetC:"home",tracker:"home",guide:"home",parents:"home"}[n]||n;
+  const tab={video:"videos",challenge:"home",path:"learn",lesson:"learn",exam:"exams",work:"home",sheetA:"home",sheetB:"home",sheetC:"home",tracker:"home",guide:"home",parents:"home"}[n]||n;
   $("#nav").innerHTML=TABS.map(([k,i,l])=>`<button data-go="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}><span aria-hidden="true">${i}</span>${l}</button>`).join("");
   scrollTo(0,keep?y:0);
+  mountVideo(n==="video"?args[0]:null);
 }
 const msg=t=>{const m=$("#msg");if(m)m.textContent=t};
 async function setReminder(time){
@@ -158,6 +170,7 @@ async function share(){
 }
 const startSafe=(k,practice)=>{if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল করে নতুনটি শুরু করবে?"))return;start(k,practice)};
 const acts={
+  ...AUTH_ACTS,
   lesson(id){if(S.lessons[id])delete S.lessons[id];else{S.lessons[id]=1;markToday()}save();render(true)},
   ch(i){if(S.challenge[i])delete S.challenge[i];else{S.challenge[i]=day();markToday()}save();render(true)},
   exam:k=>startSafe(k,false), practice:k=>startSafe(k,true), again:()=>start(ex.kind,ex.practice),
