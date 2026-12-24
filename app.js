@@ -140,6 +140,10 @@ Object.assign(views,EXTRA,VIDEO_VIEWS,GROW_VIEWS,BRAIN_VIEWS);
 
 
 const TABS=[["home",ICON_HOME,"হোম"],["learn",ICON_BOOK,"শেখো"],["exams",ICON_EXAM,"পরীক্ষা"],["videos",ICON_PLAY,"ভিডিও"],["me",ICON_GROW,"অগ্রগতি"]];
+/* pages visited, so "back" returns to the previous page and never leaves the app */
+const trail=[location.hash];
+addEventListener("hashchange",()=>{const h=location.hash;if(trail[trail.length-2]===h)trail.pop();else trail.push(h)});
+const goBack=()=>{if(trail.length>1)history.back();else location.hash="home"};
 const route=()=>{const r=location.hash.slice(1).split("/");return Object.hasOwn(views,r[0])?r:["home"]};
 function render(keep){
   $("#nav").hidden=needLogin();
@@ -148,6 +152,7 @@ function render(keep){
   if(!S.level){$("#nav").hidden=true;mountVideo(null);$("#view").innerHTML=levelView();return}
   const [n,...args]=route(), y=scrollY, v=$("#view");
   try{v.innerHTML=views[n](...args)}catch(e){location.hash="home";return}
+  if(n!=="home"&&!v.querySelector(".back[data-go]")) v.insertAdjacentHTML("afterbegin",'<button class="back" data-act="goback">‹ পিছনে</button>');
   v.style.animation=keep?"none":"";
   const tab={puzzle:"home",brain:"home",story:"home",review:"home",memory:"home",focus:"home",care:"home",calm:"home",reflect:"home",video:"videos",challenge:"home",path:"learn",lesson:"learn",exam:"exams",work:"home",sheetA:"home",sheetB:"home",sheetC:"home",tracker:"home",guide:"home",parents:"home"}[n]||n;
   $("#nav").innerHTML=TABS.map(([k,i,l])=>`<button data-go="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}><span aria-hidden="true">${i}</span>${l}</button>`).join("");
@@ -174,9 +179,15 @@ async function share(){
   try{ if(navigator.share) await navigator.share({text}); else {await navigator.clipboard.writeText(text);msg("ফল কপি হয়েছে ✓")} }catch(e){}
 }
 const startSafe=(k,practice)=>{if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল করে নতুনটি শুরু করবে?"))return;start(k,practice)};
+views.age=()=>levelView();
 const acts={
-  setlevel(n){S.level=+n;save();location.hash="";render()},
-  changelevel(){if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল হবে। বদলাবে?"))return;ex=null;game=null;puzzle={i:0,pick:null};S.level=0;save();render()},
+  setlevel(n){
+    const first=!S.level;
+    if(!first&&S.level!==+n){if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল হবে। বদলাবে?"))return;ex=null;game=null;puzzle={i:0,pick:null}}
+    S.level=+n;save();
+    if(first){location.hash="";render()}else goBack()},
+  goback(){goBack()},
+  changelevel(){location.hash="age"},
   ...AUTH_ACTS,
   ...GROW_ACTS,
   ...BRAIN_ACTS,
