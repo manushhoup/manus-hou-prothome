@@ -46,6 +46,7 @@ home(){
   <div class="deeds">${DEEDS.map((d,i)=>`<button class="deed ${mine.includes(i)?"on":""}" aria-pressed="${mine.includes(i)}" data-act="deed" data-id="${i}">${d}</button>`).join("")}</div></div>
   ${step(thought,"দিন শেষে একটু ভাবো","৩টি ছোট প্রশ্ন","reflect")}
   <button class="card row calm-link" data-go="calm"><span class="dot">🌬️</span><span class="grow"><h3>রাগ বা মন খারাপ? একটু থামো</h3><span class="muted">উত্তর দেওয়ার আগে ১ মিনিট</span></span><span class="muted">›</span></button>
+  <button class="card row brain-link" data-go="brain"><span class="dot">🧠</span><span class="grow"><h3>মস্তিষ্কের চর্চা</h3><span class="muted">গল্প, মনে রাখা ও মনোযোগের খেলা</span></span><span class="muted">›</span></button>
   <h2>আরও</h2><div class="grid">${tile("videos","▶️","লেকচার ভিডিও")}${tile("exams","📝","পরীক্ষা দাও")}${tile("work","🧭","ওয়ার্কশপ")}${tile("challenge","🎯","৭ দিনের চ্যালেঞ্জ")}</div>`;
 },
 calm:()=>`<button class="back" data-go="home">‹ হোম</button><h1>একটু থামো</h1><p class="muted">বৃত্ত বড় হলে শ্বাস নাও, ছোট হলে ধীরে ছাড়ো। আরাম না লাগলে স্বাভাবিকভাবে শ্বাস নাও।</p><div class="breath" aria-hidden="true"><i></i></div>

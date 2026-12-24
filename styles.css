@@ -84,3 +84,6 @@ input[type=email],input[type=password]{width:100%;background:var(--bg);color:var
 .breath i{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#7dd3fc,#2563eb66 70%,transparent);animation:breathe 10s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.45)}40%{transform:scale(1)}}
 nav .ico{display:block;width:23px;height:23px;margin:2px auto 3px}nav button span{line-height:0}
+.brain-link{background:linear-gradient(135deg,#10333f,#1a2550)}.flash{min-height:180px;text-align:center}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pad{height:110px;border-radius:20px;border:3px solid var(--p);color:var(--p);font-weight:700}
+.pad.lit{background:var(--p);color:#06223a}.stroop{font-size:64px;font-weight:800;text-align:center;margin:30px 0}
