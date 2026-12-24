@@ -43,3 +43,6 @@ input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);bo
 .tag{display:inline-block;white-space:nowrap;background:var(--soft);color:var(--navy);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
 .btn:disabled{opacity:.45;cursor:default}
 ol{padding-left:22px}
+.check{padding:10px 0;align-items:flex-start}.check input{width:22px;height:22px;flex:none;accent-color:var(--green)}
+input[type=date]{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--ink);font:inherit}
+a.btn{text-decoration:none}summary{cursor:pointer;min-height:32px}

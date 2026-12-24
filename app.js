@@ -77,7 +77,7 @@ home(){
   <button class="card" data-go="challenge"><div class="emoji">🎯</div><h3>৭ দিনের চ্যালেঞ্জ</h3><div class="muted">${bn(c)}/${bn(7)}</div></button>
   <button class="card" data-go="me"><div class="emoji">📈</div><h3>আমার অগ্রগতি</h3></button></div>
   ${next?`<h2>যেখানে ছিলে</h2>${card(next)}`:`<div class="box">🎉 সব পাঠ শেষ! এবার চূড়ান্ত পরীক্ষা দাও।</div>`}
-  <button class="btn alt" data-go="guide">শিক্ষক ও অভিভাবকদের গাইড</button>`;
+  <button class="btn alt" data-go="work">ওয়ার্কশপ, ওয়ার্কশিট ও গাইড</button>`;
 },
 learn:()=>`<h1>শেখার বিষয়</h1><p class="muted">${bn(keys.length)}টি বিষয়, ${bn(total())}টি পাঠ</p><div class="grid">${keys.map(card).join("")}</div>`,
 path(k){
@@ -119,9 +119,9 @@ me(){
   ${S.notes.map((n,i)=>`<div class="card"><div class="muted">${bn(esc(n.d))}</div><p class="note">${esc(n.t)}</p><button class="back" data-act="delnote" data-id="${i}">মুছে ফেলো</button></div>`).join("")}
   ${native?`<h2>দৈনিক রিমাইন্ডার</h2><div class="card"><input type="time" id="time" value="${esc(S.reminder||"20:00")}" aria-label="রিমাইন্ডারের সময়"><button class="btn" data-act="remind">${S.reminder?"সময় হালনাগাদ করো":"চালু করো"}</button>${S.reminder?`<button class="btn alt" data-act="unremind">বন্ধ করো</button>`:""}<p class="muted" id="msg" role="status"></p></div>`:""}
   <h2>গোপনীয়তা</h2><div class="card"><p class="muted">কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকিং নেই। তোমার নাম, ফল ও লেখা এই ডিভাইসেই থাকে।</p><button class="btn danger" data-act="reset">সব তথ্য মুছে ফেলো</button></div>`;
-},
-guide:()=>`<button class="back" data-go="home">‹ হোম</button><h1>শিক্ষক ও অভিভাবকদের গাইড</h1><div class="card"><h3>৯০ মিনিটের সেশন</h3><ol><li>শুরুর কথা ও নিয়ম ঠিক করা (১০ মিনিট)</li><li>একটি বিষয়ের পাঠ একসঙ্গে পড়া (২০ মিনিট)</li><li>বাস্তব ঘটনা নিয়ে দলে আলোচনা ও অভিনয় (২৫ মিনিট)</li><li>ওই বিষয়ের পরীক্ষা (১০ মিনিট)</li><li>ভুল উত্তর নিয়ে কথা বলা (১৫ মিনিট)</li><li>সপ্তাহের একটি কাজ ঠিক করা (১০ মিনিট)</li></ol></div><div class="card"><h3>ফলো-আপ</h3><p>নম্বরের চেয়ে আচরণের ছোট পরিবর্তনের প্রশংসা করুন। কেউ হয়রানি বা নিরাপত্তার সমস্যা জানালে মন দিয়ে শুনুন এবং দায়িত্বশীল ব্যক্তির সাহায্য নিন।</p></div>`
+}
 };
+Object.assign(views,EXTRA);
 
 const TABS=[["home","🏠","হোম"],["learn","📚","শেখো"],["exams","📝","পরীক্ষা"],["challenge","🎯","চ্যালেঞ্জ"],["me","📈","অগ্রগতি"]];
 const route=()=>{const r=location.hash.slice(1).split("/");return Object.hasOwn(views,r[0])?r:["home"]};
@@ -130,7 +130,7 @@ function render(keep){
   const [n,...args]=route(), y=scrollY, v=$("#view");
   try{v.innerHTML=views[n](...args)}catch(e){location.hash="home";return}
   v.style.animation=keep?"none":"";
-  const tab={path:"learn",lesson:"learn",exam:"exams",guide:"home"}[n]||n;
+  const tab={path:"learn",lesson:"learn",exam:"exams",work:"home",sheetA:"home",sheetB:"home",sheetC:"home",tracker:"home",guide:"home",parents:"home"}[n]||n;
   $("#nav").innerHTML=TABS.map(([k,i,l])=>`<button data-go="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}><span aria-hidden="true">${i}</span>${l}</button>`).join("");
   scrollTo(0,keep?y:0);
 }
