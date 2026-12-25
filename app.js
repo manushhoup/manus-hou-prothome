@@ -49,7 +49,7 @@ const card=k=>{const p=PATHS[k],n=keys.indexOf(k)+1,d=done(k),all=p.items.length
 function start(kind,practice){
   const src=kind===FINAL?keys.flatMap(k=>shuffle(bank(k)).slice(0,3).map(q=>[k,q])):PATHS[kind]?shuffle(bank(kind)).slice(0,5).map(q=>[kind,q]):videoById(kind).questions.map(q=>[kind,q]);
   const qs=shuffle(src).map(([k,q])=>({k,q:q[0],right:q[1],opts:shuffle(q.slice(1))}));
-  ex={kind,practice,qs,i:0,ans:[],end:practice?0:Date.now()+qs.length*age().seconds*1000,result:null};
+  ex={kind,practice,qs,i:0,ans:[],end:practice?0:Date.now()+qs.length*(age().seconds+(autoOn()?20:0))*1000,result:null};
   if(location.hash==="#exam") render(); else location.hash="exam";
 }
 function finish(){
@@ -99,7 +99,7 @@ path(k){
 },
 lesson(k,i){
   i=+i;const x=PATHS[k].items[i], id=k+":"+i, ok=S.lessons[id], more=i+1<PATHS[k].items.length;
-  return `<button class="back" data-go="path/${k}">‹ ${name(k)}</button><span class="tag">পাঠ ${bn(i+1)}/${bn(PATHS[k].items.length)}</span><h1>${x[0]}</h1>${scene(k,i)}
+  return `<button class="back" data-go="path/${k}">‹ ${name(k)}</button><span class="tag">পাঠ ${bn(i+1)}/${bn(PATHS[k].items.length)}</span><h1>${x[0]}</h1>${myLevel()===1?scene(k,i):`<div class="pic t${keys.indexOf(k)+1}" aria-hidden="true">${x[5]}</div>`}
   <div class="card"><p><b>${x[1]}</b></p>${myLevel()>1?`<p>${x[3]}</p>`:""}<div class="box"><b>বাস্তব উদাহরণ</b><p>${x[2]}</p></div></div>
   <div class="box"><b>আজ করে দেখো</b><p>${x[4]}</p></div>${myLevel()===3?`<div class="box"><b>গভীরে ভাবো</b><p>${DEEP[k]}</p></div>`:""}
   <button class="btn ${ok?"done":""}" data-act="lesson" data-id="${id}">${ok?"✓ শেখা হয়েছে":"পড়েছি ও বুঝেছি"}</button>
@@ -125,7 +125,7 @@ challenge:()=>`<h1>৭ দিনের চ্যালেঞ্জ</h1><p class=
 me(){
   return `<h1>আমার অগ্রগতি</h1><div class="stats" style="margin-top:14px"><div class="card"><b>${bn(streak())}</b>টানা দিন</div><div class="card"><b>${bn(Object.keys(S.lessons).length)}</b>পাঠ</div><div class="card"><b>${bn(S.exams.length)}</b>পরীক্ষা</div></div>
   <h2>কতটুকু শিখেছি</h2>${chart3d("পড়া",keys.map(k=>[ICONS[k],pct(done(k),PATHS[k].items.length)]))}${chart3d("পরীক্ষার সেরা ফল",keys.map(k=>[ICONS[k],mastery(k)]))}
-  <h2>পরীক্ষার ইতিহাস</h2>${S.exams.length?S.exams.slice(0,10).map(e=>`<div class="card row"><span class="grow"><b>${name(e.kind)}</b><div class="muted">${bn(e.d)} · ${bn(e.score)}/${bn(e.total)}</div></span><span class="tag">${bn(pct(e.score,e.total))}%</span></div>`).join(""):`<p class="muted">এখনো কোনো পরীক্ষা দাওনি।</p>`}
+  <h2>পরীক্ষার ইতিহাস</h2>${S.exams.some(e=>(e.level||1)===myLevel())?S.exams.filter(e=>(e.level||1)===myLevel()).slice(0,10).map(e=>`<div class="card row"><span class="grow"><b>${name(e.kind)}</b><div class="muted">${bn(e.d)} · ${bn(e.score)}/${bn(e.total)}</div></span><span class="tag">${bn(pct(e.score,e.total))}%</span></div>`).join(""):`<p class="muted">এখনো কোনো পরীক্ষা দাওনি।</p>`}
   ${S.notes.length?`<h2>আগের ভাবনা</h2>`:""}
   ${S.notes.map((n,i)=>`<div class="card"><div class="muted">${bn(esc(n.d))}</div><p class="note">${esc(n.t)}</p><button class="back" data-act="delnote" data-id="${i}">মুছে ফেলো</button></div>`).join("")}
   ${native?`<h2>দৈনিক রিমাইন্ডার</h2><div class="card"><input type="time" id="time" value="${esc(S.reminder||"20:00")}" aria-label="রিমাইন্ডারের সময়"><button class="btn" data-act="remind">${S.reminder?"সময় হালনাগাদ করো":"চালু করো"}</button>${S.reminder?`<button class="btn alt" data-act="unremind">বন্ধ করো</button>`:""}<p class="muted" id="msg" role="status"></p></div>`:""}
@@ -148,9 +148,10 @@ const goBack=()=>{if(trail.length>1)history.back();else location.hash="home"};
 const route=()=>{const r=location.hash.slice(1).split("/");return Object.hasOwn(views,r[0])?r:["home"]};
 function render(keep){
   $("#nav").hidden=needLogin();
-  if(needLogin()){mountVideo(null);$("#view").innerHTML=authView();return}
+  if(needLogin()){mountVideo(null);$("#view").innerHTML=authView();stopReading();if($("#listen"))$("#listen").hidden=true;return}
   if(ex&&!ex.result&&!ex.practice&&Date.now()>=ex.end&&route()[0]==="exam") return finish();
-  if(!S.level){$("#nav").hidden=true;mountVideo(null);$("#view").innerHTML=levelView();return}
+  if(!S.level){$("#nav").hidden=true;mountVideo(null);$("#view").innerHTML=levelView();afterRender();return}
+  applyLevel();
   const [n,...args]=route(), y=scrollY, v=$("#view");
   try{v.innerHTML=views[n](...args)}catch(e){location.hash="home";return}
   $("#nav").hidden=n==="age";
@@ -160,6 +161,7 @@ function render(keep){
   $("#nav").innerHTML=TABS.map(([k,i,l])=>`<button data-go="${k}" class="${k===tab?"on":""}" ${k===tab?'aria-current="page"':""}><span aria-hidden="true">${i}</span>${l}</button>`).join("");
   scrollTo(0,keep?y:0);
   mountVideo(n==="video"?args[0]:null);
+  afterRender();
 }
 const msg=t=>{const m=$("#msg");if(m)m.textContent=t};
 async function setReminder(time){

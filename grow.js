@@ -4,9 +4,9 @@ const DEEDS=["সত্য বলেছি","কাউকে সাহায্�
 const WORDS=["ভালো মানুষ হওয়া একদিনের কাজ নয়, প্রতিদিনের ছোট সিদ্ধান্ত।","কেউ না দেখলেও যা ঠিক, তা-ই করো।","নরম একটি কথা কারও পুরো দিন বদলে দিতে পারে।","আগে বোঝো, তারপর বলো।","ভুল হওয়া স্বাভাবিক; স্বীকার করা সাহসের।","যে তোমাকে কিছু দিতে পারে না, তার সঙ্গেও ভদ্র থেকো।","আজ কারও ভার একটু হালকা করো।"];
 const STAGES=[[0,"বীজ"],[1,"অঙ্কুর"],[5,"চারা"],[15,"গাছ"],[35,"ফুলে ভরা গাছ"],[70,"ফলবান গাছ"]];
 /* out of 100: lessons 40, best exam results 30, cartoon stories 20, good deeds and missions 10 */
-const score=()=>{const best={};for(const e of S.exams)if(e.kind===FINAL||PATHS[e.kind])best[e.kind]=Math.max(best[e.kind]||0,e.score/e.total);
+const score=()=>{const best={};for(const e of S.exams)if((e.level||1)===myLevel()&&(e.kind===FINAL||PATHS[e.kind]))best[e.kind]=Math.max(best[e.kind]||0,e.score/e.total);
   const part=(n,all,max)=>Math.min(1,n/all)*max;
-  return Math.floor(part(Object.keys(S.lessons).length,total(),40)+part(Object.values(best).reduce((a,b)=>a+b,0),keys.length+1,30)+part(Object.keys(S.toons||{}).length,TOONS.length,20)+Math.min(10,deedCount()+(S.missions||0)))};
+  return Math.floor(part(Object.keys(S.lessons).length,total(),40)+part(Object.values(best).reduce((a,b)=>a+b,0),keys.length+1,30)+part(TOONS.filter(t=>(S.toons||{})[t.id]).length,TOONS.length,20)+Math.min(10,deedCount()+(S.missions||0)))};
 const deedCount=()=>Object.values(S.deeds||{}).reduce((a,d)=>a+d.length,0);
 const stageOf=n=>STAGES.reduce((s,x,i)=>n>=x[0]?i:s,0);
 function treeSvg(level){

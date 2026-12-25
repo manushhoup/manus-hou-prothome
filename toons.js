@@ -97,7 +97,7 @@ const PITCH={kid:1.45,woman:1.2,teacher:.9,elder:.7,uncle:.8,rickshaw:.85,guard:
 const FEEL={happy:{rate:1.02,pitch:.12,gap:450},sad:{rate:.74,pitch:-.18,gap:900},angry:{rate:1.2,pitch:-.05,gap:350},neutral:{rate:.92,pitch:0,gap:550}};
 let voiceNow=null;
 const muted=()=>{try{return localStorage.getItem("mhp-sound")==="off"}catch(e){return false}};
-function hush(){clearTimeout(toon.timer);try{if(voiceNow){voiceNow.onended=null;voiceNow.pause();voiceNow=null}speechSynthesis.cancel()}catch(e){}}
+function hush(){clearTimeout(toon.timer);if(typeof stopReading==="function")stopReading();try{if(voiceNow){voiceNow.onended=null;voiceNow.pause();voiceNow=null}speechSynthesis.cancel()}catch(e){}}
 /* plays a recorded human voice when there is one, else the device voice shaped by character and mood; calls done once */
 function speakLine(key,line,who,done){
   const [,text,mood]=line, feel=FEEL[mood], started=Date.now(), wait=2000+text.length*60;

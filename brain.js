@@ -40,7 +40,8 @@ brain:()=>`<button class="back" data-go="home">‹ হোম</button><h1>মস�
 ${item("story","📖","গল্প ও সিদ্ধান্ত","তুমি হলে কী করতে?")}${item("puzzle","💡","যুক্তির ধাঁধা",`${bn(mySet().filter(i=>(S.solved||{})[i]).length)}/${bn(4)} সমাধান`)}${item("review","🔁","মনে করে দেখো",`আজ ${bn(dueCards().length)}টি কার্ড`)}${item("memory","🧩","স্মৃতির খেলা",`সেরা: ${bn(S.memBest||0)} ধাপ`)}${item("focus","🎨","মনোযোগের খেলা",`সেরা: ${bn(S.focusBest||0)}`)}${item("care","😴","মস্তিষ্কের যত্ন","ঘুম, খেলাধুলা, পড়ার কৌশল")}
 <div class="box muted">খেলাগুলো মজার অনুশীলন। এতে ওই খেলায় দক্ষতা বাড়ে, কিন্তু বুদ্ধি বাড়ে বলে ভালো প্রমাণ নেই।</div>`,
 story(i){
-  if(i===undefined) return home_+`<h1>গল্প ও সিদ্ধান্ত</h1>`+STORIES.map((s,n)=>item(`story/${n}`,bn(n+1),s[0],"ভেবে বেছে নাও")).join("");
+  if(i===undefined) return home_+`<h1>গল্প ও সিদ্ধান্ত</h1>`+STORY_SETS[myLevel()].map((n,x)=>item(`story/${n}`,bn(x+1),STORIES[n][0],"ভেবে বেছে নাও")).join("");
+  if(!STORY_SETS[myLevel()].includes(+i)) throw 0;
   const s=STORIES[i], pick=(S.story||{})[i];
   return `<button class="back" data-go="story">‹ সব গল্প</button><h1>${s[0]}</h1><div class="card"><p>${s[1]}</p></div><h2>তুমি কী করবে?</h2>${s[2].map((c,n)=>`<button class="opt ${pick===n?"sel":""}" data-act="choose" data-id="${i}:${n}">${c[0]}</button>`).join("")}
   ${pick===undefined?"":`<div class="box" role="status"><b>এর ফল কী হতে পারে?</b><p>${s[2][pick][1]}</p><p class="muted">অন্য পথগুলোও চেপে দেখো। কার কেমন লাগবে, ভাবো।</p></div>`}`;

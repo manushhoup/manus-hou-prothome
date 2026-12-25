@@ -8,7 +8,11 @@
 <div id="list"></div>
 </main>
 <script src="voices.js"></script>
+<script src="data.js"></script>
 <script src="toons.js"></script>
+<script src="more.js"></script>
+<script>const STORIES=[];</script>
+<script src="more2.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), KEY="mhp-voice-draft";
@@ -17,8 +21,11 @@ let db=null, media=null, active="";
 const who={kid:"ছোট ছেলে/মেয়ে",uncle:"চাচা",rickshaw:"রিকশাওয়ালা মামা",woman:"মহিলা",cleaner:"পরিচ্ছন্নতাকর্মী",shop:"দোকানি",elder:"বয়স্ক মানুষ",teacher:"শিক্ষক",chair:"হুইলচেয়ারের বন্ধু",guard:"দারোয়ান চাচা"};
 const mood={happy:"😊 হাসিমুখে",sad:"😢 মন খারাপ করে",angry:"😠 রাগ করে",neutral:"😐 স্বাভাবিকভাবে"};
 const keys=[];
-$("#list").innerHTML=TOONS.map(t=>`<h2>${t.title}</h2>`+["bad","good"].map((act,a)=>t[act].map((l,n)=>{const k=`${t.id}.${a}.${n}`;keys.push(k);
-  return `<div class="card"><div class="muted">${a?"✓ ভালো":"✗ ভুল"} · ${who[l[0]?t.who:"kid"]} · ${mood[l[2]]}</div><p><b>${l[1]}</b></p><div class="acts"><button class="act" data-rec="${k}"></button><button class="act" data-play="${k}">▶ শোনো</button></div></div>`}).join("")).join("")).join("");
+const AGE={1:"১১–১২",2:"১৩–১৪",3:"১৫–১৬"};
+const lessonCards=[1,2,3].map(l=>Object.entries(PATHS).map(([k,p])=>`<h2>পাঠ (${AGE[l]}): ${p.title.split(" · ")[1]}</h2>`+(l===1?p.items:LESSONS[l][k]).map((x,i)=>{const key=`lesson${l>1?l:""}.${k}.${i}`;keys.push(key);
+  return `<div class="card"><p><b>${x[0].split(" · ")[1]}</b></p><p>${x[1]}</p><p>${x[3]}</p><p>বাস্তব উদাহরণ: ${x[2]}</p><p>আজ করে দেখো: ${x[4]}</p><div class="acts"><button class="act" data-rec="${key}"></button><button class="act" data-play="${key}">▶ শোনো</button></div></div>`}).join("")).join("")).join("");
+$("#list").innerHTML=[1,2,3].flatMap(a=>TOON_SETS[a].map(t=>({...t,title:`${t.title} (${AGE[a]})`}))).map(t=>`<h2>${t.title}</h2>`+["bad","good"].map((act,a)=>t[act].map((l,n)=>{const k=`${t.id}.${a}.${n}`;keys.push(k);
+  return `<div class="card"><div class="muted">${a?"✓ ভালো":"✗ ভুল"} · ${who[l[0]?t.who:"kid"]} · ${mood[l[2]]}</div><p><b>${l[1]}</b></p><div class="acts"><button class="act" data-rec="${k}"></button><button class="act" data-play="${k}">▶ শোনো</button></div></div>`}).join("")).join("")).join("")+lessonCards;
 function paint(){
   for(const b of document.querySelectorAll("[data-rec]")){const k=b.dataset.rec;b.textContent=k===active?"⏹ থামাও":rec[k]?"✓ আবার রেকর্ড":"🎙 রেকর্ড";b.className="act"+(k===active?" no on":rec[k]?" yes on":"")}
   for(const b of document.querySelectorAll("[data-play]"))b.disabled=!rec[b.dataset.play];

@@ -149,3 +149,11 @@ body{font-size:17px}.pick{max-width:460px;margin:auto;text-align:center}.pick>im
 .moods{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.moods button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:18px;background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 #0d1830;font-weight:700;font-size:13px}.moods span{font-size:34px}.moods .on{border-color:#38bdf8;background:var(--soft)}
 .steps4{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}.steps4>div{border-radius:20px;padding:14px;background:linear-gradient(150deg,var(--a),var(--d));box-shadow:0 7px 0 var(--d),0 14px 20px #0008}.steps4 span{font-size:32px;display:block}.steps4 p{margin:6px 0 0;font-size:14px}
 .steps4 .s1{--a:#e11d48;--d:#881337}.steps4 .s2{--a:#7c3aed;--d:#4c1d95}.steps4 .s3{--a:#0284c7;--d:#0c4a6e}.steps4 .s4{--a:#059669;--d:#064e3b}
+/* big boxes aligned with the other cards */
+.squares{gap:30px;margin:8px 0 32px}.square{width:100%;flex:1 1 320px;aspect-ratio:auto;min-height:max(100vw - 36px,340px);max-height:460px;transform:none;gap:12px}.square>span{font-size:128px}.square b{font-size:36px}.square small{font-size:18px}.square em{font-size:19px;padding:14px 40px}
+@media(min-width:700px){.square{min-height:420px}}
+#listen{position:fixed;right:12px;bottom:calc(var(--bottom,0px) + 82px);z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:8px}#listen[hidden]{display:none}
+#say{background:linear-gradient(145deg,#fbbf24,#f97316);color:#3b1d00;font-weight:800;font-size:17px;border-radius:999px;padding:14px 20px;min-height:52px;box-shadow:0 5px 0 #9a3412,0 10px 18px #0009}
+#auto{font-size:11px;background:#0f1a30ee;color:#cbd8ef;border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+main{padding-bottom:calc(var(--bottom,0px) + 190px)}
+.pic{display:grid;place-items:center;height:170px;font-size:96px;border-radius:24px;margin:10px 0;background:linear-gradient(145deg,#1d4ed8,#7c3aed);box-shadow:0 8px 0 #312e81,0 16px 24px #0008}
