@@ -162,6 +162,7 @@ function render(keep){
   scrollTo(0,keep?y:0);
   mountVideo(n==="video"?args[0]:null);
   afterRender();
+  $("#lang").hidden=!["home","me","age"].includes(n);
 }
 const msg=t=>{const m=$("#msg");if(m)m.textContent=t};
 async function setReminder(time){

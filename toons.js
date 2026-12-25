@@ -105,12 +105,12 @@ function speakLine(key,line,who,done){
   const finish=ms=>{if(over)return;over=true;clearTimeout(toon.timer);toon.timer=setTimeout(done,ms)};
   const silent=()=>finish(Math.max(0,wait-(Date.now()-started)));
   if(muted()) return silent();
-  const rec=typeof VOICES!=="undefined"&&VOICES[key];
+  const rec=LANG==="bn"&&typeof VOICES!=="undefined"&&VOICES[key];
   if(rec){voiceNow=new Audio(rec);voiceNow.onended=()=>finish(feel.gap);voiceNow.onerror=silent;voiceNow.play().catch(silent);toon.timer=setTimeout(()=>finish(0),20000);return}
   try{
-    const all=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("bn")), v=all.find(v=>/natural|neural|online|google/i.test(v.name))||all[0];
+    const all=speechSynthesis.getVoices().filter(v=>v.lang.startsWith(LANG)), v=all.find(v=>/natural|neural|online|google/i.test(v.name))||all[0];
     if(!v) return silent();
-    const parts=text.replace(/[()]/g,"").match(/[^,।?!…]+[,।?!…]*/g)||[text];
+    const parts=tr(text).replace(/[()]/g,"").match(/[^,।?!…]+[,।?!…]*/g)||[tr(text)];
     parts.forEach((part,i)=>{const u=new SpeechSynthesisUtterance(part.trim());u.voice=v;u.lang=v.lang;
       u.pitch=Math.min(2,Math.max(.1,PITCH[who]+feel.pitch+(/[?]/.test(part)?.12:0)));u.rate=feel.rate;
       if(i===parts.length-1){u.onend=()=>finish(feel.gap);u.onerror=silent}speechSynthesis.speak(u)});
