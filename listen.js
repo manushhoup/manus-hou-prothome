@@ -3,7 +3,7 @@
 const bnVoice=()=>{try{const all=speechSynthesis.getVoices().filter(v=>v.lang.startsWith(LANG));return all.find(v=>/natural|neural|online|google/i.test(v.name))||all[0]}catch(e){return null}};
 const autoOn=()=>true; /* lessons and questions are always read aloud; the sound switch turns it off */
 const NUM=["এক","দুই","তিন","চার"];
-let hintTimer=null, reading=false, readKey="", readRun=0, readAudio=null;
+let hintShown=false, hintTimer=null, reading=false, readKey="", readRun=0, readAudio=null;
 function stopReading(){
   readRun++;reading=false;
   try{if(readAudio){readAudio.pause();readAudio=null}speechSynthesis.cancel()}catch(e){}
@@ -38,21 +38,23 @@ function readPage(byUser){
 }
 function paintListen(){
   const b=$("#listen");if(!b)return;
-  b.querySelector("#say").textContent=reading?"⏹ থামাও":"🔊 শোনো";
+  b.querySelector("#say").innerHTML=reading?'<span aria-hidden="true">⏹</span>থামাও':'<span aria-hidden="true">🔊</span>শোনো';
 }
 /* called after every render */
 function afterRender(){
   let bar=$("#listen");
-  if(!bar){bar=document.createElement("div");bar.id="listen";bar.innerHTML='<p class="hint"><span aria-hidden="true">🎧</span>পড়তে ভালো না লাগলে<br><b>মনোযোগ দিয়ে শোনো</b></p><button id="say"></button>';document.body.appendChild(bar);
+  if(!bar){bar=document.createElement("div");bar.id="listen";bar.innerHTML='<p class="hint away"><span aria-hidden="true">🎧</span>পড়তে ভালো না লাগলে<br><b>মনোযোগ দিয়ে শোনো</b></p><button id="say"></button>';document.body.appendChild(bar);
     bar.addEventListener("click",e=>{e.stopPropagation();
-      if(e.target.id==="say") return reading?stopReading():readPage(true);})}
+      if(e.target.closest("#say")) return reading?stopReading():readPage(true);})}
   bar.hidden=needLogin();
   const [page,k,i]=route();
   const key=[page,k,i,page==="exam"&&ex?(ex.result?"r":ex.i):"",page==="puzzle"?puzzle.i:""].join("/");
   paintListen();
   if(key===readKey) return;
   readKey=key;stopReading();
-  /* the hint shows on each new page, then steps aside so it does not cover the text */
-  const hint=$("#listen .hint");hint.classList.remove("away");clearTimeout(hintTimer);hintTimer=setTimeout(()=>hint.classList.add("away"),6000);
+  /* the hint appears once, on the first visit to home, then steps aside so it does not cover the text */
+  const hint=$("#listen .hint");clearTimeout(hintTimer);
+  if(!hintShown&&page==="home"){hintShown=true;hint.classList.remove("away");hintTimer=setTimeout(()=>hint.classList.add("away"),6000)}
+  else hint.classList.add("away");
   if(autoOn()&&!muted()&&["lesson","exam","story","puzzle"].includes(page)) setTimeout(()=>{if(key===readKey)readPage(false)},350);
 }
