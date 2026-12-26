@@ -41,7 +41,7 @@ function mastery(k){
   return best;
 }
 const card=k=>{const p=PATHS[k],n=keys.indexOf(k)+1,d=done(k),all=p.items.length,pc=Math.round(d/all*100);return `<article class="subject t${n}">
-<button class="subject-head" data-go="path/${k}"><span class="icon" aria-hidden="true">${ICONS[k]}</span><span class="grow"><small>${p.title.split(" · ")[0]}</small><b>${name(k)}</b></span><span class="ring" style="--p:${pc}"><i>${bn(pc)}%</i></span></button>
+<button class="subject-head" data-go="path/${k}"><span class="icon" aria-hidden="true">${ICONS[k]}</span><span class="grow"><small>${LANG==="en"?p.title.split(" · ")[0]:""}</small><b>${name(k)}</b></span><span class="ring" style="--p:${pc}"><i>${bn(pc)}%</i></span></button>
 <p>${p.intro}</p><div class="tags">${p.items.map(x=>`<span>${x[0].split(" · ")[1]}</span>`).join("")}</div>
 <div class="actions"><button class="btn" data-go="path/${k}">📖 পড়ো (${bn(d)}/${bn(all)})</button><button class="btn line" data-act="exam" data-id="${k}">📝 পরীক্ষা</button></div></article>`};
 
@@ -150,6 +150,7 @@ function render(keep){
   $("#nav").hidden=needLogin();
   if(needLogin()){mountVideo(null);$("#view").innerHTML=authView();stopReading();if($("#listen"))$("#listen").hidden=true;return}
   if(ex&&!ex.result&&!ex.practice&&Date.now()>=ex.end&&route()[0]==="exam") return finish();
+  if(location.hash==="#lang"||!langChosen()){$("#nav").hidden=true;mountVideo(null);stopReading();if($("#listen"))$("#listen").hidden=true;$("#view").innerHTML=languageView();return}
   if(!S.level){$("#nav").hidden=true;mountVideo(null);$("#view").innerHTML=levelView();afterRender();return}
   applyLevel();
   const [n,...args]=route(), y=scrollY, v=$("#view");
@@ -162,7 +163,6 @@ function render(keep){
   scrollTo(0,keep?y:0);
   mountVideo(n==="video"?args[0]:null);
   afterRender();
-  $("#lang").hidden=!["home","me","age"].includes(n);
 }
 const msg=t=>{const m=$("#msg");if(m)m.textContent=t};
 async function setReminder(time){
@@ -186,6 +186,11 @@ async function share(){
 const startSafe=(k,practice)=>{if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল করে নতুনটি শুরু করবে?"))return;start(k,practice)};
 views.age=()=>levelView();
 const acts={
+  language(l){
+    try{localStorage.setItem("mhp-lang",l)}catch(e){}
+    if(location.hash==="#lang") history.replaceState(null,"","#age"); else location.hash="age";
+    if(l!==LANG) location.reload(); else render();
+  },
   setlevel(n){
     const first=!S.level;
     if(!first&&S.level!==+n){if(ex&&!ex.result&&!ex.practice&&!confirm("চলমান পরীক্ষা বাতিল হবে। বদলাবে?"))return;ex=null;game=null;puzzle={i:0,pick:null}}

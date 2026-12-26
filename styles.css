@@ -161,7 +161,4 @@ main{padding-bottom:calc(var(--bottom,0px) + 190px)}
 #listen .hint::after{content:"";position:absolute;right:42px;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2px solid #f59e0b;border-bottom:2px solid #f59e0b;transform:rotate(45deg)}
 @keyframes nudge{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){#listen .hint{animation:none}}
 #listen .hint{transition:opacity .5s,visibility .5s}#listen .hint.away{opacity:0;visibility:hidden}
-#lang{position:absolute;top:calc(var(--top,0px) + 16px);left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:3px;border-radius:999px;background:#0f1a30;border:1px solid var(--line);box-shadow:0 4px 0 #0007}#lang[hidden]{display:none}
-#lang button{font-size:13px;font-weight:800;padding:6px 11px;border-radius:999px;color:#cbd8ef;min-height:32px;white-space:nowrap}#lang button.on{background:linear-gradient(145deg,#38bdf8,#6366f1);color:#fff}
-#lang{position:absolute;top:calc(var(--top,0px) + 16px);left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:3px;border-radius:999px;background:#0f1a30;border:1px solid var(--line);box-shadow:0 4px 0 #0007}#lang[hidden]{display:none}
-#lang button{font-size:13px;font-weight:800;padding:6px 11px;border-radius:999px;color:#cbd8ef;min-height:32px;white-space:nowrap}#lang button.on{background:linear-gradient(145deg,#38bdf8,#6366f1);color:#fff}
+.langpick h1 small{display:block;font-size:18px;opacity:.75;margin-top:4px}

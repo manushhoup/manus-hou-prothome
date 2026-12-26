@@ -1,5 +1,5 @@
 /* network first, so updates show up; cache is the offline fallback */
-const CACHE="mhp-cache-v25";
+const CACHE="mhp-cache-v26";
 const ASSETS=["./","index.html","styles.css","app.js","data.js","levels.js","en.js","more.js","more2.js","fx.js","brain.js","grow.js","auth.js","firebase-config.js","privacy-policy.html","videos.js","video.js","toons.js","listen.js","logo.png","manifest.webmanifest","icon-192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:"reload"})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("mhp-")&&k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
